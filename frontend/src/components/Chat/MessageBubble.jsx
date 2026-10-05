@@ -24,7 +24,7 @@ const MessageBubble = ({ role, content, timestamp }) => {
             overflow: 'hidden',
             flexShrink: 0,
             marginTop: 2,
-            border: '1px solid #E8D5BE'
+            border: '1px solid rgba(255,255,255,0.1)'
           }}>
             <img
               src={gwenAvatarStaticUrl}
@@ -38,14 +38,13 @@ const MessageBubble = ({ role, content, timestamp }) => {
 
         {/* Bubble */}
         <div className={twMerge(
-          "px-[18px] py-[14px] text-[15px] shadow-warm-soft transition-all duration-300",
-          "text-black",
+          "px-[18px] py-[14px] text-[15px] shadow-pro-soft transition-all duration-300",
           isUser
-            ? "bg-warm-message-usr rounded-l-lg rounded-tr-lg rounded-br-sm"
-            : "bg-warm-message-bot border border-warm-border rounded-r-lg rounded-tl-lg rounded-bl-sm"
+            ? "user-message-gradient text-white rounded-[24px] rounded-br-[4px]"
+            : "glass-panel text-pro-text-primary rounded-[24px] rounded-tl-[4px]"
         )}>
           {isUser ? (
-            <p className="whitespace-pre-wrap font-sans leading-relaxed text-warm-text-primary">
+            <p className="whitespace-pre-wrap font-sans leading-relaxed text-pro-text-primary">
               {content}
             </p>
           ) : (
@@ -57,7 +56,7 @@ const MessageBubble = ({ role, content, timestamp }) => {
       {/* Timestamp */}
       {timestamp && (
         <span className={twMerge(
-          "text-[11px] text-warm-text-muted mt-1.5",
+          "text-[11px] text-pro-text-muted mt-1.5",
           !isUser ? "ml-[38px]" : "mr-1"
         )}>
           {new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

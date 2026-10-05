@@ -7,7 +7,7 @@ const SessionList = ({ groupedSessions, currentSessionId, onSelectSession, onDel
   if (!hasSessions) {
     return (
       <div className="flex flex-col items-center justify-center h-40 px-6 text-center">
-        <p className="text-[12px] text-warm-text-muted italic">
+        <p className="text-[12px] text-pro-text-muted italic">
           No conversations yet. Start one to see your history here.
         </p>
       </div>
@@ -18,7 +18,7 @@ const SessionList = ({ groupedSessions, currentSessionId, onSelectSession, onDel
     if (sessions.length === 0) return null;
     return (
       <div key={label} className="mb-6">
-        <h3 className="text-[11px] font-semibold text-warm-text-muted uppercase tracking-[0.08em] px-3 mb-2">
+        <h3 className="text-[11px] font-semibold text-pro-text-muted uppercase tracking-[0.08em] px-3 mb-2">
           {label}
         </h3>
         <div className="flex flex-col gap-1">

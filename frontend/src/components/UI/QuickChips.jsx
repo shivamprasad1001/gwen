@@ -7,7 +7,7 @@ const QuickChips = ({ suggestions, onChipClick }) => {
         <button
           key={idx}
           onClick={() => onChipClick(s)}
-          className="px-4 py-2 rounded-xl border border-warm-border bg-warm-surface text-[13px] text-warm-text-secondary transition-all duration-200 hover:border-warm-accent hover:text-warm-accent hover:bg-warm-accent-soft shadow-sm"
+          className="px-4 py-2 rounded-xl border border-pro-border bg-pro-surface text-[13px] text-pro-text-secondary transition-all duration-200 hover:border-pro-accent hover:text-pro-accent hover:bg-pro-accent-soft shadow-sm"
         >
           {s}
         </button>

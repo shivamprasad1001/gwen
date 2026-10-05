@@ -32,11 +32,11 @@ const WelcomeScreen = ({ onSendMessage }) => {
         />
       </div>
 
-      <h2 className="font-lora text-2xl font-medium text-warm-text-primary text-center mb-3">
+      <h2 className="font-lora text-2xl font-medium text-pro-text-primary text-center mb-3">
         Hey, I'm Gwen 👋
       </h2>
 
-      <p className="font-sans text-[15px] text-warm-text-secondary text-center leading-relaxed mb-4">
+      <p className="font-sans text-[15px] text-pro-text-secondary text-center leading-relaxed mb-4">
         Shivam's digital twin. Ask me about his research, projects, TriviLabs, or anything in between.
       </p>
 

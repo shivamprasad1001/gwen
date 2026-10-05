@@ -31,26 +31,26 @@ const SessionItem = ({ title, timestamp, isActive, onClick, onDelete }) => {
       className={twMerge(
         "group flex items-center gap-3 p-2.5 px-3 rounded-md cursor-pointer transition-all duration-200",
         isActive
-          ? "bg-warm-accent-soft/40 border-l-2 border-warm-accent"
-          : "hover:bg-warm-accent-soft/20 text-warm-text-secondary"
+          ? "bg-pro-accent-soft/40 border-l-2 border-pro-accent"
+          : "hover:bg-pro-accent-soft/20 text-pro-text-secondary"
       )}
     >
       <MessageSquare
         size={14}
         className={twMerge(
           "flex-shrink-0 transition-colors",
-          isActive ? "text-warm-accent" : "text-warm-text-muted group-hover:text-warm-accent"
+          isActive ? "text-pro-accent" : "text-pro-text-muted group-hover:text-pro-accent"
         )}
       />
 
       <div className="flex flex-col gap-0.5 overflow-hidden flex-1">
         <span className={twMerge(
           "text-[14px] leading-tight truncate",
-          isActive ? "text-warm-text-primary font-medium" : "text-warm-text-secondary"
+          isActive ? "text-pro-text-primary font-medium" : "text-pro-text-secondary"
         )}>
           {title}
         </span>
-        <span className="text-[11px] text-warm-text-muted whitespace-nowrap">
+        <span className="text-[11px] text-pro-text-muted whitespace-nowrap">
           {formatTime(timestamp)}
         </span>
       </div>
@@ -65,7 +65,7 @@ const SessionItem = ({ title, timestamp, isActive, onClick, onDelete }) => {
           transition: 'opacity 150ms ease, transform 150ms ease',
           pointerEvents: hovered || isActive ? 'auto' : 'none',
         }}
-        className="flex-shrink-0 p-1 rounded hover:bg-red-500/15 text-warm-text-muted hover:text-red-400 transition-colors duration-150"
+        className="flex-shrink-0 p-1 rounded hover:bg-red-500/15 text-pro-text-muted hover:text-red-400 transition-colors duration-150"
       >
         <Trash2 size={13} />
       </button>
