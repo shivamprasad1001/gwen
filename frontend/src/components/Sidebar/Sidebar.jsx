@@ -26,9 +26,9 @@ const Sidebar = ({
   return (
     <aside
       className={twMerge(
-        "fixed md:relative top-0 left-0 h-full glass border-r border-pro-border flex flex-col transition-transform duration-[280ms] cubic-bezier(0.4, 0, 0.2, 1) z-50",
-        "w-[280px]",
-        isOpen ? "translate-x-0" : "-translate-x-full"
+        "fixed top-0 right-0 h-full glass border-l border-pro-border flex flex-col transition-transform duration-[280ms] cubic-bezier(0.4, 0, 0.2, 1) z-50",
+        "w-[290px]",
+        isOpen ? "translate-x-0" : "translate-x-full"
       )}
     >
       {/* Sidebar Header with Avatar */}

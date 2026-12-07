@@ -14,24 +14,24 @@ import { twMerge } from 'tailwind-merge';
 
 const getStepIcon = (step) => {
   if (step.status === 'running') {
-    return <Loader2 size={13} className="animate-spin text-pro-accent flex-shrink-0" />;
+    return <Loader2 size={13} className="animate-spin text-pro-cyan flex-shrink-0" />;
   }
   if (step.tool === 'list_github_repos' || step.tool === 'get_project') {
-    return <GitBranch size={13} className="text-pro-accent flex-shrink-0" />;
+    return <GitBranch size={13} className="text-pro-cyan flex-shrink-0" />;
   }
   if (step.tool === 'read_portfolio_page') {
-    return <Globe size={13} className="text-pro-accent flex-shrink-0" />;
+    return <Globe size={13} className="text-pro-cyan flex-shrink-0" />;
   }
   if (step.stage === 'retrieve' || step.tool === 'search_knowledge') {
-    return <Search size={13} className="text-pro-accent flex-shrink-0" />;
+    return <Search size={13} className="text-indigo-400 flex-shrink-0" />;
   }
   if (step.stage === 'tool') {
-    return <Wrench size={13} className="text-pro-accent flex-shrink-0" />;
+    return <Wrench size={13} className="text-pro-cyan flex-shrink-0" />;
   }
   if (step.status === 'done') {
-    return <CheckCircle2 size={13} className="text-emerald-600 flex-shrink-0" />;
+    return <CheckCircle2 size={13} className="text-emerald-400 flex-shrink-0" />;
   }
-  return <Brain size={13} className="text-pro-accent flex-shrink-0" />;
+  return <Brain size={13} className="text-indigo-400 flex-shrink-0" />;
 };
 
 const ChainOfThought = ({ steps = [], isStreaming = false, provider = '' }) => {
@@ -51,19 +51,19 @@ const ChainOfThought = ({ steps = [], isStreaming = false, provider = '' }) => {
   if (provider) summaryParts.push(provider);
 
   return (
-    <div className="mb-2.5 rounded-md border border-pro-border bg-pro-surface/70 overflow-hidden transition-all duration-300">
+    <div className="mb-3 rounded-sm border border-white/10 bg-black/35 overflow-hidden transition-all duration-300">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-pro-text-secondary hover:bg-pro-surface transition-colors"
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-pro-text-secondary hover:bg-white/5 transition-colors"
       >
         <div className="flex items-center gap-2 min-w-0">
           {isStreaming ? (
-            <Loader2 size={13} className="animate-spin text-pro-accent flex-shrink-0" />
+            <Loader2 size={13} className="animate-spin text-pro-cyan flex-shrink-0" />
           ) : (
-            <Brain size={13} className="text-pro-accent flex-shrink-0" />
+            <Brain size={13} className="text-indigo-400 flex-shrink-0" />
           )}
-          <span className="truncate font-sans">
+          <span className="truncate font-mono text-[11px]">
             {isStreaming ? 'Agent Chain of Thought...' : `Chain of Thought · ${summaryParts.join(' · ')}`}
           </span>
         </div>
@@ -75,7 +75,7 @@ const ChainOfThought = ({ steps = [], isStreaming = false, provider = '' }) => {
       </button>
 
       {expanded && (
-        <div className="px-3 pb-2.5 pt-1 border-t border-pro-border/60 flex flex-col gap-1.5">
+        <div className="px-3 pb-2.5 pt-1.5 border-t border-white/5 flex flex-col gap-1.5">
           {steps.map((step, i) => (
             <div
               key={`${step.stage}-${step.tool || ''}-${i}`}

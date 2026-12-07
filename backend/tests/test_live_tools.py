@@ -93,3 +93,15 @@ def test_stream_emits_tool_event():
         assert resp.status_code == 200
         assert "event: tool" in resp.text
         assert "list_github_repos" in resp.text
+
+
+def test_live_profile_endpoint():
+    client = TestClient(app)
+    with patch("backend.routes.profile.fetch_github_repos", new=AsyncMock(return_value={"found": True, "repos": [{"name": "gwen", "stars": 5}]})):
+        resp = client.get("/api/profile/live")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["owner"]
+        assert data["github"]["live"] is True
+        assert data["github"]["repos"][0]["name"] == "gwen"
+        assert len(data["featured_projects"]) >= 1

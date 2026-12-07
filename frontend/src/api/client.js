@@ -193,4 +193,7 @@ export const clearSessionsRemote = () =>
 export const submitFeedback = (payload) =>
   api.post('/feedback', payload).then((r) => r.data);
 
+export const fetchLiveProfile = () =>
+  api.get('/profile/live').then((r) => r.data);
+
 export default api;

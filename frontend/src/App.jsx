@@ -3,27 +3,23 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Header from './components/Header/Header';
 import ChatWindow from './components/Chat/ChatWindow';
 import InputBar from './components/Input/InputBar';
-import SidebarToggle from './components/UI/SidebarToggle';
-import PortfolioSite from './components/Portfolio/PortfolioSite';
+import DossierPanel from './components/Workspace/DossierPanel';
 import { useSessions } from './hooks/useSessions';
 import { useChat } from './hooks/useChat';
 import DocPage from './components/DocPage';
 
 function App() {
-  // Session State
-  const { 
-    sessions, 
-    currentSession, 
-    currentSessionId, 
-    createSession, 
-    selectSession, 
+  const {
+    currentSession,
+    currentSessionId,
+    createSession,
+    selectSession,
     updateSessionMessages,
     deleteSession,
     clearAllSessions,
-    getGroupedSessions
+    getGroupedSessions,
   } = useSessions();
 
-  // Chat State
   const {
     sendMessage,
     stopStreaming,
@@ -44,12 +40,10 @@ function App() {
     updateSessionMessages
   );
 
-  // UI State
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [dossierOpen, setDossierOpen] = useState(true);
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
 
-  // Handle URL history state changes (back/forward browser buttons)
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(window.location.pathname);
@@ -63,38 +57,21 @@ function App() {
     setCurrentPath(path);
   };
 
-  // Handle Window Resize
-  useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (mobile) setSidebarOpen(false);
-      else setSidebarOpen(true);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   const handleNewChat = () => {
     createSession();
-    if (isMobile) setSidebarOpen(false);
+    setHistoryOpen(false);
   };
 
   const handleSelectSession = (id) => {
     selectSession(id);
-    if (isMobile) setSidebarOpen(false);
+    setHistoryOpen(false);
   };
 
   const handleSend = async (text) => {
     let activeId = currentSessionId;
-    
-    // Create session if none exists
     if (!activeId) {
       activeId = createSession();
     }
-    
-    // Send message (useChat handles the logic)
     await sendMessage(text, activeId);
   };
 
@@ -102,36 +79,58 @@ function App() {
     return <DocPage onBack={() => navigateTo('/')} />;
   }
 
-  if (currentPath === '/' || currentPath === '') {
-    return (
-      <PortfolioSite 
-        messages={currentSession?.messages || []} 
-        isLoading={isLoading} 
-        isWakingUp={isWakingUp}
-        activeTool={activeTool}
-        onSend={handleSend} 
-        onStop={stopStreaming}
-        onRegenerate={regenerateLast}
-        onRetry={retryLast}
-        onEditLastUser={editLastUserMessage}
-        onFeedback={sendFeedback}
-        suggestions={suggestions}
-        suggestionsVisible={suggestionsVisible}
-        setSuggestionsVisible={setSuggestionsVisible}
-        onNewChat={handleNewChat}
-        error={error}
-        onDocsClick={() => navigateTo('/doc')}
-        onChatClick={() => navigateTo('/chat')}
-      />
-    );
-  }
-
   return (
-    <div className="flex h-[100dvh] w-full bg-pro-base overflow-hidden relative font-sans text-pro-text-primary">
-      
-      {/* Sidebar Component */}
-      <Sidebar 
-        isOpen={sidebarOpen}
+    <div className="flex flex-col h-[100dvh] w-full bg-pro-base overflow-hidden relative font-sans text-pro-text-primary">
+      <Header
+        onDocsClick={() => navigateTo('/doc')}
+        onToggleHistory={() => setHistoryOpen((prev) => !prev)}
+        dossierOpen={dossierOpen}
+        onToggleDossier={() => setDossierOpen((prev) => !prev)}
+      />
+
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* Left Panel: Shivam's Live Digital Twin Dossier */}
+        {dossierOpen && (
+          <div className="hidden lg:block w-[360px] xl:w-[390px] flex-shrink-0 h-full">
+            <DossierPanel onAskAgent={handleSend} />
+          </div>
+        )}
+
+        {/* Right Panel: Live Streaming AI Agent Chat */}
+        <main className="flex-1 flex flex-col h-full overflow-hidden relative">
+          <ChatWindow
+            messages={currentSession?.messages || []}
+            isLoading={isLoading}
+            isWakingUp={isWakingUp}
+            activeTool={activeTool}
+            error={error}
+            onSendMessage={handleSend}
+            onRegenerate={regenerateLast}
+            onRetry={retryLast}
+            onEditLastUser={editLastUserMessage}
+            onFeedback={sendFeedback}
+          />
+
+          <InputBar
+            onSend={handleSend}
+            onStop={stopStreaming}
+            isLoading={isLoading}
+            suggestions={suggestions}
+            suggestionsVisible={suggestionsVisible}
+            setSuggestionsVisible={setSuggestionsVisible}
+          />
+        </main>
+      </div>
+
+      {/* Slide-over Sessions Drawer */}
+      {historyOpen && (
+        <div
+          onClick={() => setHistoryOpen(false)}
+          className="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-40"
+        />
+      )}
+      <Sidebar
+        isOpen={historyOpen}
         groupedSessions={getGroupedSessions()}
         currentSessionId={currentSessionId}
         onSelectSession={handleSelectSession}
@@ -140,59 +139,6 @@ function App() {
         onClearHistory={clearAllSessions}
         onDocsClick={() => navigateTo('/doc')}
       />
-
-      {/* Mobile Overlay */}
-      {isMobile && sidebarOpen && (
-        <div 
-          onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-[#2C2825]/30 backdrop-blur-[2px] z-40 transition-opacity duration-300" 
-        />
-      )}
-
-      {/* Main Container */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {/* Toggle Button */}
-        <SidebarToggle 
-          isOpen={sidebarOpen} 
-          onToggle={() => setSidebarOpen(prev => !prev)} 
-        />
-
-        {/* Header Bar */}
-        <Header onDocsClick={() => navigateTo('/doc')} />
-
-        {/* Primary Chat View */}
-        <ChatWindow 
-          messages={currentSession?.messages || []} 
-          isLoading={isLoading} 
-          isWakingUp={isWakingUp}
-          activeTool={activeTool}
-          error={error}
-          onSendMessage={handleSend}
-          onRegenerate={regenerateLast}
-          onRetry={retryLast}
-          onEditLastUser={editLastUserMessage}
-          onFeedback={sendFeedback}
-        />
-
-        {/* Sticky Input Bar */}
-        <InputBar 
-          onSend={handleSend} 
-          onStop={stopStreaming}
-          isLoading={isLoading} 
-          suggestions={suggestions}
-          suggestionsVisible={suggestionsVisible}
-          setSuggestionsVisible={setSuggestionsVisible}
-        />
-
-        {/* Global Error Banner */}
-        {error && (
-          <div className="absolute top-[72px] left-1/2 -translate-x-1/2 z-50">
-            <div className="bg-pro-message-usr text-black px-4 py-2 rounded-full text-xs shadow-md border border-white/10 animate-in fade-in slide-in-from-top-2">
-              {error}
-            </div>
-          </div>
-        )}
-      </main>
     </div>
   );
 }

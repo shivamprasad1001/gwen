@@ -72,19 +72,18 @@ const InputBar = ({
   };
 
   return (
-    <div className="w-full px-3 md:px-5 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-6 pt-2 bg-gradient-to-t from-pro-base via-pro-base/95 to-transparent absolute bottom-0 z-10">
+    <div className="w-full px-3 md:px-5 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-5 pt-3 bg-gradient-to-t from-pro-base via-pro-base/95 to-transparent absolute bottom-0 z-10">
       <div className="max-w-3xl mx-auto flex flex-col items-center gap-2 relative">
-        {/* Slash Command Quick Menu */}
         {filteredCommands.length > 0 && (
-          <div className="w-full rounded-md border border-pro-border bg-white/95 backdrop-blur-md shadow-pro-md p-1.5 animate-step-in">
+          <div className="w-full rounded-md border border-pro-border bg-pro-elevated/95 backdrop-blur-xl shadow-pro-md p-1.5 animate-step-in">
             {filteredCommands.map((item) => (
               <button
                 key={item.cmd}
                 type="button"
                 onClick={() => handleSend(item.prompt)}
-                className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-sm text-left hover:bg-pro-surface transition-colors"
+                className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-sm text-left hover:bg-white/5 transition-colors"
               >
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-pro-accent">
+                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-pro-cyan">
                   <Terminal size={12} />
                   {item.cmd}
                 </span>
@@ -104,8 +103,8 @@ const InputBar = ({
 
         <div
           className={twMerge(
-            'w-full flex items-end gap-2 bg-white/90 backdrop-blur-md border border-pro-border rounded-xl p-2.5 px-4 transition-all duration-300 shadow-pro-md',
-            'focus-within:border-pro-accent focus-within:shadow-[0_0_0_3px_rgba(193,125,74,0.18)]'
+            'w-full flex items-end gap-2 bg-pro-surface/95 backdrop-blur-xl border border-pro-border rounded-xl p-2.5 px-4 transition-all duration-300 shadow-pro-md',
+            'focus-within:border-pro-accent focus-within:shadow-glow-indigo'
           )}
         >
           <textarea
@@ -124,7 +123,7 @@ const InputBar = ({
               onClick={onStop}
               aria-label="Stop generating"
               title="Stop generating"
-              className="w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 bg-pro-text-primary text-white hover:scale-105 active:scale-95 shadow-pro-soft"
+              className="w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 bg-white text-pro-base hover:scale-105 active:scale-95 shadow-pro-soft"
             >
               <Square size={14} fill="currentColor" />
             </button>
@@ -137,8 +136,8 @@ const InputBar = ({
               className={twMerge(
                 'w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0',
                 text.trim()
-                  ? 'bg-pro-accent text-white hover:scale-105 active:scale-95 shadow-pro-soft'
-                  : 'bg-pro-surface text-pro-text-muted cursor-not-allowed opacity-60'
+                  ? 'user-message-gradient text-white hover:scale-105 active:scale-95'
+                  : 'bg-white/5 text-pro-text-muted cursor-not-allowed opacity-50'
               )}
             >
               <ArrowUp size={18} />

@@ -90,7 +90,7 @@ const MessageBubble = ({
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   rows={2}
-                  className="w-full rounded-md bg-white/80 text-pro-text-primary p-2 text-sm outline-none border border-pro-border resize-none"
+                  className="w-full rounded-md bg-black/30 text-white p-2 text-sm outline-none border border-white/20 resize-none"
                 />
                 <div className="flex justify-end gap-2">
                   <button
@@ -99,21 +99,21 @@ const MessageBubble = ({
                       setDraft(content);
                       setIsEditing(false);
                     }}
-                    className="px-2.5 py-1 text-xs rounded bg-white/40 text-pro-text-primary"
+                    className="px-2.5 py-1 text-xs rounded bg-white/10 text-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleSaveEdit}
-                    className="px-2.5 py-1 text-xs rounded bg-pro-accent text-white"
+                    className="px-2.5 py-1 text-xs rounded bg-white text-pro-base font-medium"
                   >
                     Save & Send
                   </button>
                 </div>
               </div>
             ) : (
-              <p className="whitespace-pre-wrap font-sans leading-relaxed text-pro-text-primary">
+              <p className="whitespace-pre-wrap font-sans leading-relaxed text-white">
                 {content}
               </p>
             )

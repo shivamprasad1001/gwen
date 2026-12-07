@@ -12,7 +12,7 @@ from slowapi.errors import RateLimitExceeded
 
 from backend.logging_utils import request_id_var
 from backend.rate_limit import limiter
-from backend.routes import admin, chat, feedback, health, sessions, suggestions
+from backend.routes import admin, chat, feedback, health, profile, sessions, suggestions
 from backend.services.knowledge_loader import build_knowledge_context
 from backend.settings import settings, validate_settings
 
@@ -128,6 +128,7 @@ app.include_router(sessions.router, prefix="/api")
 app.include_router(feedback.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 app.include_router(health.router, prefix="/api")
+app.include_router(profile.router, prefix="/api")
 app.include_router(suggestions.router, prefix="/api")
 
 if __name__ == "__main__":
