@@ -45,7 +45,8 @@ async def test_native_tools_execution():
     assert resume["resume_pdf"] == "/resume.pdf"
 
     contact = await execute_tool("schedule_contact", {})
-    assert "trivilabs.in" in contact["agency_contact"]
+    assert "shivamprasad1001.in" in contact["portfolio_contact"]
+    assert "github.com" in contact["github"]
 
     proj = await execute_tool("get_project", {"name": "OrchestratorFlow"})
     assert proj["found"] is True
