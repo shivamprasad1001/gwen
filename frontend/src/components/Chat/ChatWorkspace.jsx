@@ -182,12 +182,13 @@ export default function ChatWorkspace({
       id="new-inquiry-btn"
       type="button"
       onClick={onResetThread}
-      className="inline-flex items-center justify-center gap-gutter-xs px-3.5 py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary active:scale-[0.98] transition-colors transition-transform duration-state-change ease-state-change"
+      aria-label="Reset thread"
+      className="inline-flex items-center justify-center gap-gutter-xs p-2 sm:px-3.5 sm:py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary active:scale-[0.98] transition-colors transition-transform duration-state-change ease-state-change"
     >
       <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
         refresh
       </span>
-      <span className="font-label text-label-md">Reset thread</span>
+      <span className="font-label text-label-md hidden sm:inline">Reset thread</span>
     </button>
   );
 
@@ -205,7 +206,7 @@ export default function ChatWorkspace({
   }, [activeEvidence.length]);
 
   const headerActions = (
-    <div className="flex items-center gap-gutter-sm">
+    <div className="flex items-center gap-1.5 sm:gap-gutter-sm">
       {hasEvidence && (
         <button
           type="button"
@@ -218,7 +219,8 @@ export default function ChatWorkspace({
             });
           }}
           aria-pressed={showEvidencePanel}
-          className={`inline-flex items-center justify-center gap-gutter-xs px-3 py-2 rounded border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary active:scale-[0.98] transition-colors transition-transform duration-state-change ease-state-change ${
+          aria-label={showEvidencePanel ? 'Hide Sources' : `Show Sources (${activeEvidence.length})`}
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary active:scale-[0.98] transition-colors transition-transform duration-state-change ease-state-change ${
             showEvidencePanel
               ? 'bg-light-secondary-container text-light-on-secondary-container border-light-outline-variant'
               : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:bg-light-surface-container-low'
@@ -227,8 +229,15 @@ export default function ChatWorkspace({
           <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
             {showEvidencePanel ? 'right_panel_close' : 'right_panel_open'}
           </span>
-          <span className="font-label text-label-md tabular-nums">
-            {showEvidencePanel ? 'Hide Sources' : `Sources (${activeEvidence.length})`}
+          <span className="font-label text-label-sm sm:text-label-md tabular-nums">
+            {showEvidencePanel ? (
+              <>
+                <span className="sm:hidden">Hide</span>
+                <span className="hidden sm:inline">Hide Sources</span>
+              </>
+            ) : (
+              `Sources (${activeEvidence.length})`
+            )}
           </span>
         </button>
       )}
@@ -252,41 +261,47 @@ export default function ChatWorkspace({
         {/* LEFT PANE: Active Q&A Chat Stream */}
         <section
           aria-label="Conversation with Gwen"
-          className={`flex-1 min-w-0 h-full min-h-0 overflow-hidden flex flex-col justify-between px-6 py-4 gap-gutter-md transition-all duration-300 ease-surface-enter ${
+          className={`flex-1 min-w-0 h-full min-h-0 overflow-hidden flex flex-col justify-between px-3 sm:px-6 py-2.5 sm:py-4 gap-2 sm:gap-gutter-md transition-all duration-300 ease-surface-enter ${
             showEvidencePanel && mobileTab === 'evidence' ? 'hidden lg:flex' : 'flex'
           }`}
         >
           <div
-            className={`h-full min-h-0 flex flex-col justify-between gap-gutter-md transition-all duration-300 ease-surface-enter ${
+            className={`h-full min-h-0 flex flex-col justify-between gap-2 sm:gap-gutter-md transition-all duration-300 ease-surface-enter ${
               showEvidencePanel ? 'w-full' : 'max-w-4xl mx-auto w-full'
             }`}
           >
-          {/* Candidate Context Strip */}
-          <div className="shrink-0 rounded-md bg-light-surface-container-low border border-light-outline-variant px-4 py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
-            <div className="flex items-center gap-gutter-sm">
+          {/* Candidate Context Strip (compact 1-line on mobile) */}
+          <div className="shrink-0 rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-gutter-sm min-w-0">
               <span
-                className="material-symbols-outlined text-title-md text-light-primary"
+                className="material-symbols-outlined text-title-sm sm:text-title-md text-light-primary shrink-0"
                 aria-hidden="true"
               >
                 school
               </span>
-              <p className="font-body text-body-sm text-light-on-surface">
-                {liveProfile?.role || 'AI/ML Engineer · RL/MARL Researcher'} ·{' '}
-                {liveProfile?.location || 'Ghaziabad, Delhi NCR'}
+              <p className="font-body text-body-sm text-light-on-surface truncate">
+                {liveProfile?.role || 'AI/ML Engineer · RL/MARL Researcher'}
+                <span className="hidden sm:inline">
+                  {' '}
+                  · {liveProfile?.location || 'Ghaziabad, Delhi NCR'}
+                </span>
               </p>
             </div>
             <span
               role="status"
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success text-on-success"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success text-on-success shrink-0"
             >
-              <span className="font-label text-label-sm">
-                {liveProfile?.availability || 'Open to AI/ML & Research roles'}
+              <span className="font-label text-[10px] sm:text-label-sm">
+                <span className="sm:hidden">Open to roles</span>
+                <span className="hidden sm:inline">
+                  {liveProfile?.availability || 'Open to AI/ML & Research roles'}
+                </span>
               </span>
             </span>
           </div>
 
           {/* Conversation Messages Stream */}
-          <div id="chat-stream" className="flex-1 min-h-0 overflow-y-auto pr-2 flex flex-col gap-gutter-xl py-2">
+          <div id="chat-stream" className="flex-1 min-h-0 overflow-y-auto pr-1 sm:pr-2 flex flex-col gap-5 sm:gap-gutter-xl py-1 sm:py-2">
             {messages.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 gap-gutter-md animate-surface-enter">
                 <img
@@ -332,15 +347,20 @@ export default function ChatWorkspace({
                 return (
                   <article
                     key={msg.id || idx}
-                    className="flex items-start gap-gutter-md animate-surface-enter"
+                    className="flex items-start gap-2.5 sm:gap-gutter-md animate-surface-enter"
                   >
                     <img
                       src={gwenAvatar}
                       alt="Gwen"
-                      className="w-8 h-8 rounded-full border border-light-outline-variant bg-light-surface-container-lowest shrink-0 mt-1"
+                      className="hidden sm:block w-8 h-8 rounded-full border border-light-outline-variant bg-light-surface-container-lowest shrink-0 mt-1"
                     />
-                    <div className="flex-1 min-w-0 max-w-prose rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-5 py-4 flex flex-col gap-gutter-md">
-                      <div className="flex flex-wrap items-center gap-gutter-sm">
+                    <div className="flex-1 min-w-0 max-w-prose rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-3.5 py-3 sm:px-5 sm:py-4 flex flex-col gap-3 sm:gap-gutter-md">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-gutter-sm">
+                        <img
+                          src={gwenAvatar}
+                          alt="Gwen"
+                          className="sm:hidden w-6 h-6 rounded-full border border-light-outline-variant bg-light-surface-container-lowest shrink-0"
+                        />
                         <span className="font-title text-title-sm text-light-on-surface">Gwen</span>
                         {msg.isStreaming ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
@@ -529,10 +549,10 @@ export default function ChatWorkspace({
           </div>
 
           {/* Suggested Prompt Chips + Input Composer */}
-          <div className="shrink-0 bg-light-surface flex flex-col gap-gutter-sm pt-3 pb-1 border-t border-light-outline-variant">
-            {/* Prompt Chips Row */}
+          <div className="shrink-0 bg-light-surface flex flex-col gap-2 sm:gap-gutter-sm pt-2 sm:pt-3 pb-1 border-t border-light-outline-variant">
+            {/* Prompt Chips Row (single horizontal scroll row on mobile) */}
             <div
-              className="flex flex-wrap items-center gap-gutter-sm"
+              className="flex flex-nowrap overflow-x-auto scrollbar-none sm:flex-wrap items-center gap-2 sm:gap-gutter-sm pb-0.5 sm:pb-0"
               role="group"
               aria-label="Suggested questions"
             >
@@ -542,9 +562,9 @@ export default function ChatWorkspace({
                       key={idx}
                       type="button"
                       onClick={() => handleChipClick(text)}
-                      className="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
+                      className="shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
                     >
-                      <span className="font-label text-label-md">{text}</span>
+                      <span className="font-label text-label-sm sm:text-label-md">{text}</span>
                     </button>
                   ))
                 : STARTER_PROMPTS.map((chip) => (
@@ -552,9 +572,9 @@ export default function ChatWorkspace({
                       key={chip.label}
                       type="button"
                       onClick={() => handleChipClick(chip.prompt)}
-                      className="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
+                      className="shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
                     >
-                      <span className="font-label text-label-md">{chip.label}</span>
+                      <span className="font-label text-label-sm sm:text-label-md">{chip.label}</span>
                     </button>
                   ))}
             </div>
@@ -563,9 +583,9 @@ export default function ChatWorkspace({
             <form
               id="chat-form"
               onSubmit={handleSubmit}
-              className="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary px-4 py-2.5 flex items-end gap-gutter-sm transition-colors duration-state-change ease-state-change"
+              className="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary px-3 py-2 sm:px-4 sm:py-2.5 flex items-end gap-2 sm:gap-gutter-sm transition-colors duration-state-change ease-state-change"
             >
-              <label className="flex-1 flex flex-col">
+              <label className="flex-1 flex flex-col min-w-0">
                 <span className="sr-only">Ask Gwen about Shivam Prasad</span>
                 <textarea
                   ref={textareaRef}
@@ -581,7 +601,7 @@ export default function ChatWorkspace({
                   }}
                   placeholder="Ask about Shivam's RL research, GitHub repos, or availability..."
                   aria-describedby="composer-hint"
-                  className="w-full resize-none border-0 bg-transparent p-0 py-1 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none max-h-40 overflow-y-auto leading-6"
+                  className="w-full resize-none border-0 bg-transparent p-0 py-1 text-body-sm sm:text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none max-h-36 sm:max-h-40 overflow-y-auto leading-5 sm:leading-6"
                 />
               </label>
 
@@ -589,9 +609,9 @@ export default function ChatWorkspace({
                 <button
                   type="button"
                   onClick={onStopStreaming}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-light-error text-light-on-error hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error active:scale-[0.98] transition-colors transition-transform duration-state-change ease-state-change shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-light-error text-light-on-error hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error active:scale-[0.98] transition-colors transition-transform duration-state-change ease-state-change shrink-0"
                 >
-                  <span className="font-label text-label-md">Stop</span>
+                  <span className="font-label text-label-sm sm:text-label-md">Stop</span>
                   <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                     stop
                   </span>
@@ -600,9 +620,12 @@ export default function ChatWorkspace({
                 <button
                   type="submit"
                   disabled={!inputValue.trim()}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary active:scale-[0.98] transition-colors transition-transform duration-state-change ease-state-change shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary active:scale-[0.98] transition-colors transition-transform duration-state-change ease-state-change shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
                 >
-                  <span className="font-label text-label-md">Ask Gwen</span>
+                  <span className="font-label text-label-sm sm:text-label-md">
+                    <span className="sm:hidden">Ask</span>
+                    <span className="hidden sm:inline">Ask Gwen</span>
+                  </span>
                   <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                     arrow_upward
                   </span>
@@ -610,7 +633,7 @@ export default function ChatWorkspace({
               )}
             </form>
 
-            <p id="composer-hint" className="font-body text-body-sm text-light-on-surface-variant">
+            <p id="composer-hint" className="hidden sm:block font-body text-body-sm text-light-on-surface-variant">
               Gwen answers exclusively from Shivam’s personal knowledge base, live public GitHub,
               and portfolio write-ups.
             </p>
@@ -778,7 +801,7 @@ export default function ChatWorkspace({
       {showEvidencePanel && (
         <nav
           aria-label="Mobile workspace view"
-          className="lg:hidden sticky bottom-0 z-20 flex border-t border-light-outline-variant bg-light-surface"
+          className="lg:hidden shrink-0 z-20 flex border-t border-light-outline-variant bg-light-surface pb-[env(safe-area-inset-bottom)]"
         >
         {[
           { id: 'chat', label: 'Chat' },

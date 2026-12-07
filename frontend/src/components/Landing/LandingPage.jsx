@@ -41,8 +41,8 @@ export default function LandingPage({
   return (
     <div className="h-[100dvh] overflow-hidden flex flex-col bg-light-surface text-light-on-surface font-body">
       {/* Top Site Navigation */}
-      <header className="shrink-0 z-20 bg-light-surface border-b border-light-outline-variant px-6 py-3.5">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+      <header className="shrink-0 z-20 bg-light-surface border-b border-light-outline-variant px-4 sm:px-6 py-2.5 sm:py-3.5">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-gutter-md">
           <div className="flex items-center gap-gutter-sm">
             <img
               src={gwenAvatar}
@@ -74,21 +74,27 @@ export default function LandingPage({
             </a>
           </nav>
 
-          <div className="flex items-center gap-gutter-sm">
+          <div className="flex items-center gap-2 sm:gap-gutter-sm">
             <button
               type="button"
               onClick={() => onNavigate('/knowledge')}
-              className="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
+              className="inline-flex items-center justify-center gap-gutter-xs px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
             >
-              <span className="font-label text-label-md">Inspect Sources</span>
+              <span className="font-label text-label-sm sm:text-label-md">
+                <span className="sm:hidden">Sources</span>
+                <span className="hidden sm:inline">Inspect Sources</span>
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('/chat')}
-              className="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
+              className="inline-flex items-center justify-center gap-gutter-xs px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
             >
-              <span className="font-label text-label-md">Open Workspace</span>
+              <span className="font-label text-label-sm sm:text-label-md">
+                <span className="sm:hidden">Chat</span>
+                <span className="hidden sm:inline">Open Workspace</span>
+              </span>
               <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                 arrow_forward
               </span>
@@ -99,7 +105,7 @@ export default function LandingPage({
 
       {/* Main Landing Content */}
       <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
-        <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-12 flex flex-col gap-section">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-12 flex flex-col gap-8 sm:gap-section">
         {/* Hero Section (7/5 Editorial Split) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
           <div className="lg:col-span-7 flex flex-col gap-gutter-lg animate-surface-enter">
