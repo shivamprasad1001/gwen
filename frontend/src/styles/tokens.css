@@ -1,0 +1,28 @@
+:root {
+  /* Surfaces (Dark only) */
+  --bg-base:     #09090B;
+  --bg-surface:  #111113;
+  --bg-elevated: #18181B;
+  --bg-sidebar:  #09090B;
+
+  /* Borders */
+  --border-hairline: #27272A;
+  --border-focus:    #3B82F6;
+
+  /* Text */
+  --text-primary:   #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted:     #71717A;
+
+  /* Single Accent (Cobalt) */
+  --accent-fill: #3B82F6;
+  --accent-text: #60A5FA;
+
+  /* Semantic */
+  --status-ok:    #22C55E;
+  --status-error: #EF4444;
+
+  /* Spacing & Radii (4/8px scale) */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}

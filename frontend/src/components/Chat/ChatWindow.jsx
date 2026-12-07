@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import MessageBubble from './MessageBubble';
 import WelcomeScreen from './WelcomeScreen';
-import TypingIndicator from './TypingIndicator';
 
 const ChatWindow = ({
   messages,
@@ -26,7 +25,6 @@ const ChatWindow = ({
     isNearBottomRef.current = distanceFromBottom < 120;
   };
 
-  // Auto-scroll only when the user is already near the bottom
   useEffect(() => {
     if (isNearBottomRef.current && scrollRef.current) {
       scrollRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -40,7 +38,7 @@ const ChatWindow = ({
     if (m.role === 'assistant') lastAssistantIdx = idx;
   });
 
-  const showTyping =
+  const showSkeleton =
     isLoading &&
     (messages.length === 0 ||
       (!messages[messages.length - 1]?.isStreaming &&
@@ -50,7 +48,7 @@ const ChatWindow = ({
     <div
       ref={containerRef}
       onScroll={handleScroll}
-      className="flex-1 overflow-y-auto px-4 md:px-6 pt-6 pb-32 scroll-smooth"
+      className="flex-1 overflow-y-auto px-4 md:px-6 py-4"
     >
       <div className="max-w-3xl mx-auto flex flex-col gap-4 min-h-full">
         {messages.length === 0 ? (
@@ -88,22 +86,40 @@ const ChatWindow = ({
               );
             })}
 
-            {showTyping && <TypingIndicator isWakingUp={isWakingUp} activeTool={activeTool} />}
+            {showSkeleton && (
+              <div
+                className="w-full max-w-2xl rounded-lg border border-pro-border bg-pro-surface px-4 py-3 space-y-2"
+                aria-label="Loading response"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-pro-text-muted">
+                    Gwen
+                  </span>
+                  {(isWakingUp || activeTool) && (
+                    <span className="font-mono text-[11px] text-pro-text-secondary">
+                      {isWakingUp ? 'Waking server...' : activeTool}
+                    </span>
+                  )}
+                </div>
+                <div className="h-3 w-3/4 rounded-sm bg-pro-elevated animate-pulse" />
+                <div className="h-3 w-1/2 rounded-sm bg-pro-elevated animate-pulse" />
+              </div>
+            )}
 
             {error && onRetry && !isLoading && (
-              <div className="flex items-center gap-2 self-start ml-[38px] text-xs text-red-600">
+              <div className="flex items-center gap-3 self-start text-xs text-pro-error border border-pro-error/30 bg-pro-surface px-3 py-2 rounded-md">
                 <span>{error}</span>
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="px-2.5 py-1 rounded-full border border-pro-border bg-pro-surface text-pro-text-primary hover:bg-pro-accent-soft transition-colors"
+                  className="px-2 py-1 rounded-sm border border-pro-border bg-pro-elevated text-pro-text-primary hover:bg-zinc-700 transition-colors"
                 >
                   Retry
                 </button>
               </div>
             )}
 
-            <div ref={scrollRef} className="h-4 w-full flex-shrink-0" />
+            <div ref={scrollRef} className="h-2 w-full flex-shrink-0" />
           </>
         )}
       </div>

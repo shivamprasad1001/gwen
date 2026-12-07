@@ -7,6 +7,7 @@ import DossierPanel from './components/Workspace/DossierPanel';
 import { useSessions } from './hooks/useSessions';
 import { useChat } from './hooks/useChat';
 import DocPage from './components/DocPage';
+import { twMerge } from 'tailwind-merge';
 
 function App() {
   const {
@@ -42,6 +43,7 @@ function App() {
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [dossierOpen, setDossierOpen] = useState(true);
+  const [mobileTab, setMobileTab] = useState('chat'); // 'chat' | 'dossier'
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
 
   useEffect(() => {
@@ -60,11 +62,13 @@ function App() {
   const handleNewChat = () => {
     createSession();
     setHistoryOpen(false);
+    setMobileTab('chat');
   };
 
   const handleSelectSession = (id) => {
     selectSession(id);
     setHistoryOpen(false);
+    setMobileTab('chat');
   };
 
   const handleSend = async (text) => {
@@ -72,6 +76,7 @@ function App() {
     if (!activeId) {
       activeId = createSession();
     }
+    setMobileTab('chat');
     await sendMessage(text, activeId);
   };
 
@@ -88,16 +93,50 @@ function App() {
         onToggleDossier={() => setDossierOpen((prev) => !prev)}
       />
 
+      {/* Mobile (<1024px) Top Tab Switcher: Chat | GitHub & Projects */}
+      <div className="lg:hidden flex border-b border-pro-border bg-pro-surface px-4 py-1.5 gap-2">
+        {[
+          { id: 'chat', label: 'Chat' },
+          { id: 'dossier', label: 'GitHub & Projects' },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setMobileTab(t.id)}
+            className={twMerge(
+              'px-3 py-1 rounded-md text-xs font-medium transition-colors',
+              mobileTab === t.id
+                ? 'bg-pro-accent text-white'
+                : 'text-pro-text-secondary hover:text-pro-text-primary'
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Left Panel: Shivam's Live Digital Twin Dossier */}
+        {/* Left Dossier Rail (Desktop >= 1024px) */}
         {dossierOpen && (
-          <div className="hidden lg:block w-[360px] xl:w-[390px] flex-shrink-0 h-full">
+          <div className="hidden lg:block w-72 flex-shrink-0 h-full">
             <DossierPanel onAskAgent={handleSend} />
           </div>
         )}
 
-        {/* Right Panel: Live Streaming AI Agent Chat */}
-        <main className="flex-1 flex flex-col h-full overflow-hidden relative">
+        {/* Mobile Dossier Tab (< 1024px) */}
+        {mobileTab === 'dossier' && (
+          <div className="lg:hidden flex-1 h-full overflow-hidden">
+            <DossierPanel onAskAgent={handleSend} />
+          </div>
+        )}
+
+        {/* Right Chat Pane */}
+        <main
+          className={twMerge(
+            'flex-1 flex flex-col h-full overflow-hidden relative',
+            mobileTab === 'dossier' ? 'hidden lg:flex' : 'flex'
+          )}
+        >
           <ChatWindow
             messages={currentSession?.messages || []}
             isLoading={isLoading}
@@ -122,11 +161,11 @@ function App() {
         </main>
       </div>
 
-      {/* Slide-over Sessions Drawer */}
+      {/* Sessions Drawer */}
       {historyOpen && (
         <div
           onClick={() => setHistoryOpen(false)}
-          className="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-40"
+          className="fixed inset-0 bg-black/60 z-40"
         />
       )}
       <Sidebar
