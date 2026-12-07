@@ -51,6 +51,7 @@ export const useChat = (
       let metaSources = [];
       let metaChunks = [];
       let metaProvider = '';
+      let cotSteps = [];
       let serverMsgId = assistantMsgId;
 
       const controller = new AbortController();
@@ -70,6 +71,7 @@ export const useChat = (
           role: 'assistant',
           content: '',
           sources: [],
+          steps: [],
           isStreaming: true,
           timestamp: new Date().toISOString(),
         },
@@ -96,6 +98,31 @@ export const useChat = (
               metaChunks = meta.retrieved_chunks || [];
               if (meta.message_id) serverMsgId = meta.message_id;
               if (meta.provider) metaProvider = meta.provider;
+              updateSessionMessages(targetId, (prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId
+                    ? { ...m, sources: metaSources, retrieved_chunks: metaChunks }
+                    : m
+                )
+              );
+            },
+            onStep: (step) => {
+              // Replace any prior running step of same stage or append
+              const idx = cotSteps.findIndex(
+                (s) => s.stage === step.stage && s.status === 'running'
+              );
+              if (idx !== -1 && step.status === 'done') {
+                cotSteps = cotSteps.map((s, i) => (i === idx ? step : s));
+              } else if (step.stage === 'retrieve') {
+                cotSteps = cotSteps.filter((s) => s.stage !== 'analyze').concat(step);
+              } else {
+                cotSteps = [...cotSteps, step];
+              }
+              updateSessionMessages(targetId, (prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId ? { ...m, steps: cotSteps } : m
+                )
+              );
             },
             onTool: (toolEvent) => {
               const labels = {
@@ -134,6 +161,7 @@ export const useChat = (
                   content: streamedText,
                   sources: metaSources,
                   retrieved_chunks: metaChunks,
+                  steps: cotSteps,
                   provider: metaProvider,
                   isStreaming: false,
                 }

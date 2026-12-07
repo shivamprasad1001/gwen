@@ -1,7 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowUp, Square } from 'lucide-react';
+import { ArrowUp, Square, Terminal } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import FollowUpSuggestions from './FollowUpSuggestions';
+
+const SLASH_COMMANDS = [
+  { cmd: '/github', desc: 'List Shivam’s live public GitHub repos', prompt: "List Shivam's latest public GitHub repositories with stars and languages." },
+  { cmd: '/projects', desc: 'Explore AI & full-stack projects', prompt: "What are Shivam's key AI engineering projects?" },
+  { cmd: '/research', desc: 'RL, MARL & OrchestratorFlow paper', prompt: "Tell me about Shivam's research in RL, MARL, and OrchestratorFlow." },
+  { cmd: '/trivilabs', desc: 'TriviLabs agency overview & pricing', prompt: 'What is TriviLabs and what services does it offer?' },
+  { cmd: '/resume', desc: 'Get resume & portfolio links', prompt: 'Share Shivam’s resume link, portfolio, and GitHub.' },
+  { cmd: '/contact', desc: 'Availability & how to reach Shivam', prompt: 'How can I contact Shivam for an AI/ML role or project?' },
+];
 
 const InputBar = ({
   onSend,
@@ -26,6 +35,11 @@ const InputBar = ({
     handleAdjustHeight();
   }, [text]);
 
+  const showSlashMenu = text.startsWith('/') && !text.includes(' ');
+  const filteredCommands = showSlashMenu
+    ? SLASH_COMMANDS.filter((c) => c.cmd.startsWith(text.toLowerCase()))
+    : [];
+
   const handleSend = (overrideText) => {
     const finalMsg = typeof overrideText === 'string' ? overrideText : text;
     if (finalMsg.trim() && !isLoading) {
@@ -41,6 +55,10 @@ const InputBar = ({
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
+      if (filteredCommands.length === 1 && text.startsWith('/')) {
+        handleSend(filteredCommands[0].prompt);
+        return;
+      }
       handleSend();
     }
   };
@@ -54,18 +72,40 @@ const InputBar = ({
   };
 
   return (
-    <div className="w-full px-3 md:px-5 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-6 pt-2 bg-transparent absolute bottom-0 z-10">
-      <div className="max-w-3xl mx-auto flex flex-col items-center gap-2">
+    <div className="w-full px-3 md:px-5 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-6 pt-2 bg-gradient-to-t from-pro-base via-pro-base/95 to-transparent absolute bottom-0 z-10">
+      <div className="max-w-3xl mx-auto flex flex-col items-center gap-2 relative">
+        {/* Slash Command Quick Menu */}
+        {filteredCommands.length > 0 && (
+          <div className="w-full rounded-md border border-pro-border bg-white/95 backdrop-blur-md shadow-pro-md p-1.5 animate-step-in">
+            {filteredCommands.map((item) => (
+              <button
+                key={item.cmd}
+                type="button"
+                onClick={() => handleSend(item.prompt)}
+                className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-sm text-left hover:bg-pro-surface transition-colors"
+              >
+                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-pro-accent">
+                  <Terminal size={12} />
+                  {item.cmd}
+                </span>
+                <span className="text-xs text-pro-text-secondary truncate">
+                  {item.desc}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <FollowUpSuggestions
           suggestions={suggestions}
-          visible={suggestionsVisible}
+          visible={suggestionsVisible && filteredCommands.length === 0}
           onSelect={(suggestionText) => handleSend(suggestionText)}
         />
 
         <div
           className={twMerge(
-            'w-full flex items-end gap-2 glass border border-pro-border rounded-xl p-2.5 px-4 transition-all duration-300 shadow-pro-md',
-            'focus-within:border-pro-accent focus-within:shadow-[0_0_0_3px_rgba(10,132,255,0.2)]'
+            'w-full flex items-end gap-2 bg-white/90 backdrop-blur-md border border-pro-border rounded-xl p-2.5 px-4 transition-all duration-300 shadow-pro-md',
+            'focus-within:border-pro-accent focus-within:shadow-[0_0_0_3px_rgba(193,125,74,0.18)]'
           )}
         >
           <textarea
@@ -73,7 +113,7 @@ const InputBar = ({
             value={text}
             onChange={handleTextChange}
             onKeyDown={handleKeyDown}
-            placeholder="Ask Gwen anything..."
+            placeholder="Ask Gwen anything, or type / for quick agent commands..."
             rows={1}
             className="flex-1 bg-transparent border-none outline-none resize-none py-1.5 font-sans text-[15px] text-pro-text-primary leading-relaxed placeholder:text-pro-text-muted"
           />
@@ -97,8 +137,8 @@ const InputBar = ({
               className={twMerge(
                 'w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0',
                 text.trim()
-                  ? 'user-message-gradient text-white hover:scale-105 active:scale-95 shadow-pro-soft'
-                  : 'bg-pro-border text-pro-text-muted cursor-not-allowed opacity-40'
+                  ? 'bg-pro-accent text-white hover:scale-105 active:scale-95 shadow-pro-soft'
+                  : 'bg-pro-surface text-pro-text-muted cursor-not-allowed opacity-60'
               )}
             >
               <ArrowUp size={18} />
@@ -106,8 +146,8 @@ const InputBar = ({
           )}
         </div>
 
-        <p className="text-[10px] md:text-[11px] text-pro-text-muted text-center tracking-tight opacity-70">
-          Gwen may make mistakes. Verify important info.
+        <p className="text-[10px] md:text-[11px] text-pro-text-muted text-center tracking-tight">
+          Grounded in Shivam&apos;s knowledge base &amp; live GitHub/Portfolio tools · InfoCite enabled
         </p>
       </div>
     </div>

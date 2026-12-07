@@ -323,15 +323,33 @@ async def chat_stream_endpoint(
             return
 
         t_total = time.perf_counter()
+        yield _sse("step", {
+            "stage": "analyze",
+            "status": "running",
+            "label": "Understanding your question...",
+        })
         system_prompt, recent_history, chunks, citations, timings = await _prepare_chat_context(body)
         citations_dicts = [c.model_dump() for c in citations]
+
+        yield _sse("step", {
+            "stage": "retrieve",
+            "status": "done",
+            "label": f"Searched knowledge base ({len(chunks)} matches)",
+            "detail": ", ".join(c["source"] for c in citations_dicts) or "No extra context needed",
+            "ms": round(timings["rewrite_ms"] + timings["retrieve_ms"] + timings["rerank_ms"], 1),
+        })
 
         yield _sse("meta", {
             "session_id": session_id,
             "message_id": message_id,
             "sources": citations_dicts,
             "retrieved_chunks": [
-                {"source": c.get("source", ""), "section": c.get("section", ""), "score": c.get("score", 0.0)}
+                {
+                    "source": c.get("source", ""),
+                    "section": c.get("section", ""),
+                    "score": round(float(c.get("score", 0.0)), 3),
+                    "excerpt": c.get("text", "")[:260],
+                }
                 for c in chunks
             ],
         })
@@ -351,7 +369,16 @@ async def chat_stream_endpoint(
                     full_text_parts.append(safe_delta)
                     yield _sse("delta", {"text": safe_delta})
                 elif event["type"] == "tool":
-                    yield _sse("tool", {"tool": event.get("tool", ""), "args": event.get("args", {})})
+                    tool_name = event.get("tool", "")
+                    tool_args = event.get("args", {})
+                    yield _sse("tool", {"tool": tool_name, "args": tool_args})
+                    yield _sse("step", {
+                        "stage": "tool",
+                        "status": "done",
+                        "tool": tool_name,
+                        "label": f"Called {tool_name}",
+                        "detail": json.dumps(tool_args) if tool_args else "",
+                    })
                 elif event["type"] == "meta":
                     provider_used = event.get("provider", "")
                     in_tok = int(event.get("input_tokens", 0) or 0)

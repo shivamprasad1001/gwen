@@ -107,7 +107,14 @@ function App() {
       <PortfolioSite 
         messages={currentSession?.messages || []} 
         isLoading={isLoading} 
+        isWakingUp={isWakingUp}
+        activeTool={activeTool}
         onSend={handleSend} 
+        onStop={stopStreaming}
+        onRegenerate={regenerateLast}
+        onRetry={retryLast}
+        onEditLastUser={editLastUserMessage}
+        onFeedback={sendFeedback}
         suggestions={suggestions}
         suggestionsVisible={suggestionsVisible}
         setSuggestionsVisible={setSuggestionsVisible}

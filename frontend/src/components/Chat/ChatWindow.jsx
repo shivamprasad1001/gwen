@@ -43,8 +43,8 @@ const ChatWindow = ({
   const showTyping =
     isLoading &&
     (messages.length === 0 ||
-      !messages[messages.length - 1]?.isStreaming ||
-      !messages[messages.length - 1]?.content);
+      (!messages[messages.length - 1]?.isStreaming &&
+        !messages[messages.length - 1]?.steps?.length));
 
   return (
     <div
@@ -58,13 +58,22 @@ const ChatWindow = ({
         ) : (
           <>
             {messages.map((msg, idx) => {
-              if (msg.isStreaming && !msg.content) return null;
+              if (
+                msg.isStreaming &&
+                !msg.content &&
+                (!msg.steps || msg.steps.length === 0)
+              ) {
+                return null;
+              }
               return (
                 <MessageBubble
                   key={msg.id || idx}
                   role={msg.role}
                   content={msg.content}
                   sources={msg.sources}
+                  retrievedChunks={msg.retrieved_chunks}
+                  steps={msg.steps}
+                  provider={msg.provider}
                   timestamp={msg.timestamp}
                   isStreaming={Boolean(msg.isStreaming)}
                   isLastAssistant={idx === lastAssistantIdx}

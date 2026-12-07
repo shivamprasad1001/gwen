@@ -47,12 +47,7 @@ const Sidebar = ({
         }}>
           <img src={gwenAvatarUrl} width="28" height="28" alt="Gwen" />
         </div>
-        <span style={{
-          fontFamily: 'Lora, serif',
-          fontStyle: 'italic',
-          fontSize: 17,
-          color: '#F5F5F7'
-        }}>Gwen</span>
+        <span className="font-lora italic text-[17px] text-pro-text-primary">Gwen</span>
       </div>
 
       <div className="px-6 pb-3">

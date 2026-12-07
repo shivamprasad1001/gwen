@@ -82,7 +82,7 @@ export const chat = async (
 
 export const streamChat = async (
   { message, history, session_id, app_id },
-  { signal, onWakingUp, onMeta, onTool, onDelta, onDone, maxRetries = 2 } = {}
+  { signal, onWakingUp, onMeta, onStep, onTool, onDelta, onDone, maxRetries = 2 } = {}
 ) => {
   let attempt = 0;
   let response = null;
@@ -159,6 +159,7 @@ export const streamChat = async (
     if (!dataLines.length) return;
     const payload = JSON.parse(dataLines.join('\n'));
     if (eventType === 'meta') onMeta?.(payload);
+    else if (eventType === 'step') onStep?.(payload);
     else if (eventType === 'tool') onTool?.(payload);
     else if (eventType === 'delta') onDelta?.(payload.text || '');
     else if (eventType === 'done') onDone?.(payload);
