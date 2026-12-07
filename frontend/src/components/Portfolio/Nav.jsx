@@ -8,7 +8,7 @@ const links = [
   { href: "#contact", label: "Contact" },
 ];
 
-export default function Nav() {
+export default function Nav({ onChatClick }) {
   return (
     <header className="sticky top-0 z-40 border-b border-pro-border bg-pro-base/90 backdrop-blur dark:bg-[#1a1714]/90 dark:border-white/10">
       <nav aria-label="Primary" className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
@@ -19,10 +19,16 @@ export default function Nav() {
           {links.map((l) => (
             <li key={l.href}>
               <a
-                href={l.href}
+                href={l.href === "#demo" ? "/chat" : l.href}
+                onClick={(e) => {
+                  if (l.href === "#demo") {
+                    e.preventDefault();
+                    onChatClick?.();
+                  }
+                }}
                 className="rounded px-2 py-2 text-pro-text-secondary hover:text-pro-accent dark:text-neutral-300 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-pro-accent"
               >
-                {l.label}
+                {l.label === "Demo" ? "Chat" : l.label}
               </a>
             </li>
           ))}

@@ -1,13 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import Sidebar from './components/Sidebar/Sidebar';
-import Header from './components/Header/Header';
-import ChatWindow from './components/Chat/ChatWindow';
-import InputBar from './components/Input/InputBar';
-import DossierPanel from './components/Workspace/DossierPanel';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSessions } from './hooks/useSessions';
 import { useChat } from './hooks/useChat';
+import { fetchLiveProfile } from './api/client';
+import LandingPage from './components/Landing/LandingPage';
+import ChatWorkspace from './components/Chat/ChatWorkspace';
+import KnowledgeBasePage from './components/Knowledge/KnowledgeBasePage';
+import RagInspectorPage from './components/Inspector/RagInspectorPage';
 import DocPage from './components/DocPage';
-import { twMerge } from 'tailwind-merge';
 
 function App() {
   const {
@@ -26,7 +25,6 @@ function App() {
     stopStreaming,
     retryLast,
     regenerateLast,
-    editLastUserMessage,
     sendFeedback,
     isLoading,
     isWakingUp,
@@ -34,158 +32,164 @@ function App() {
     error,
     suggestions,
     suggestionsVisible,
-    setSuggestionsVisible,
   } = useChat(
     currentSessionId,
     currentSession?.messages,
     updateSessionMessages
   );
 
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [dossierOpen, setDossierOpen] = useState(true);
-  const [mobileTab, setMobileTab] = useState('chat'); // 'chat' (default) | 'dossier'
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const [currentPath, setCurrentPath] = useState(window.location.pathname || '/');
+  const [liveProfile, setLiveProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState(null);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      setCurrentPath(window.location.pathname || '/');
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (path) => {
-    window.history.pushState({}, '', path);
-    setCurrentPath(path);
-  };
-
-  const handleNewChat = () => {
-    createSession();
-    setHistoryOpen(false);
-    setMobileTab('chat');
-  };
-
-  const handleSelectSession = (id) => {
-    selectSession(id);
-    setHistoryOpen(false);
-    setMobileTab('chat');
-  };
-
-  const handleSend = async (text) => {
-    let activeId = currentSessionId;
-    if (!activeId) {
-      activeId = createSession();
+  const syncGithub = useCallback(async () => {
+    setIsSyncing(true);
+    setProfileError(null);
+    try {
+      const data = await fetchLiveProfile();
+      setLiveProfile(data);
+    } catch (err) {
+      setProfileError(err?.message || 'Failed to load live profile');
+    } finally {
+      setIsSyncing(false);
+      setProfileLoading(false);
     }
-    setMobileTab('chat');
-    await sendMessage(text, activeId);
-  };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setProfileLoading(true);
+    fetchLiveProfile()
+      .then((data) => {
+        if (active && data) {
+          setLiveProfile(data);
+          setProfileError(null);
+        }
+      })
+      .catch((err) => {
+        if (active) setProfileError(err?.message || 'Offline');
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const statusText = useMemo(() => {
+    if (profileLoading && !liveProfile) return 'Connecting to server...';
+    if (!liveProfile) return 'Backend offline';
+    const repoCount = liveProfile.github?.repos?.length ?? 0;
+    const ghState = liveProfile.github?.live ? 'GitHub live' : 'GitHub cached';
+    return `${repoCount} repos · ${ghState}`;
+  }, [profileLoading, liveProfile]);
+
+  const navigateTo = useCallback((path) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setCurrentPath(path);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleSend = useCallback(
+    async (text) => {
+      let activeId = currentSessionId;
+      if (!activeId) {
+        activeId = createSession();
+      }
+      await sendMessage(text, activeId);
+    },
+    [currentSessionId, createSession, sendMessage]
+  );
+
+  const handleAskInWorkspace = useCallback(
+    async (prompt) => {
+      navigateTo('/chat');
+      const activeId = currentSessionId || createSession();
+      await sendMessage(prompt, activeId);
+    },
+    [navigateTo, currentSessionId, createSession, sendMessage]
+  );
+
+  const handleResetThread = useCallback(() => {
+    createSession();
+  }, [createSession]);
 
   if (currentPath === '/doc' || currentPath === '/docs') {
     return <DocPage onBack={() => navigateTo('/')} />;
   }
 
-  return (
-    <div className="flex flex-col h-[100dvh] w-full bg-pro-base overflow-hidden relative font-sans text-pro-text-primary">
-      <Header
-        onDocsClick={() => navigateTo('/doc')}
-        onToggleHistory={() => setHistoryOpen((prev) => !prev)}
-        dossierOpen={dossierOpen}
-        onToggleDossier={() => setDossierOpen((prev) => !prev)}
+  if (currentPath === '/knowledge') {
+    return (
+      <KnowledgeBasePage
+        onNavigate={navigateTo}
+        liveProfile={liveProfile}
+        profileLoading={profileLoading}
+        profileError={profileError}
+        onSyncGithub={syncGithub}
+        isSyncing={isSyncing}
+        statusText={statusText}
       />
+    );
+  }
 
-      <div className="flex-1 flex overflow-hidden relative">
-        {/* Desktop Left Dossier Rail (>= 1024px) */}
-        {dossierOpen && (
-          <div className="hidden lg:block w-80 flex-shrink-0 h-full">
-            <DossierPanel onAskAgent={handleSend} />
-          </div>
-        )}
+  if (currentPath === '/inspector') {
+    return (
+      <RagInspectorPage
+        onNavigate={navigateTo}
+        messages={currentSession?.messages || []}
+        liveProfile={liveProfile}
+        statusText={statusText}
+      />
+    );
+  }
 
-        {/* Mobile Dossier Tab (< 1024px) */}
-        {mobileTab === 'dossier' && (
-          <div className="lg:hidden flex-1 h-full overflow-hidden">
-            <DossierPanel onAskAgent={handleSend} />
-          </div>
-        )}
-
-        {/* Right Chat Pane */}
-        <main
-          className={twMerge(
-            'flex-1 flex flex-col h-full overflow-hidden relative',
-            mobileTab === 'dossier' ? 'hidden lg:flex' : 'flex'
-          )}
-        >
-          <ChatWindow
-            messages={currentSession?.messages || []}
-            isLoading={isLoading}
-            isWakingUp={isWakingUp}
-            activeTool={activeTool}
-            error={error}
-            onSendMessage={handleSend}
-            onRegenerate={regenerateLast}
-            onRetry={retryLast}
-            onEditLastUser={editLastUserMessage}
-            onFeedback={sendFeedback}
-          />
-
-          <InputBar
-            onSend={handleSend}
-            onStop={stopStreaming}
-            isLoading={isLoading}
-            suggestions={suggestions}
-            suggestionsVisible={suggestionsVisible}
-            setSuggestionsVisible={setSuggestionsVisible}
-          />
-        </main>
-      </div>
-
-      {/* Mobile (<1024px) Bottom Tab Bar: Dossier | Chat (44px touch targets + safe-area) */}
-      <nav
-        aria-label="Mobile workspace view"
-        className="lg:hidden flex border-t border-pro-border bg-pro-surface pb-[env(safe-area-inset-bottom)]"
-      >
-        {[
-          { id: 'dossier', label: 'Dossier' },
-          { id: 'chat', label: 'Chat' },
-        ].map((t) => {
-          const active = mobileTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setMobileTab(t.id)}
-              aria-current={active ? 'page' : undefined}
-              className={twMerge(
-                'flex-1 min-h-[44px] text-sm font-medium border-t-2 transition-colors',
-                active
-                  ? 'border-pro-accent text-pro-text-primary bg-pro-elevated'
-                  : 'border-transparent text-pro-text-secondary hover:text-pro-text-primary'
-              )}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Sessions Drawer */}
-      {historyOpen && (
-        <div
-          onClick={() => setHistoryOpen(false)}
-          className="fixed inset-0 bg-black/60 z-40"
-        />
-      )}
-      <Sidebar
-        isOpen={historyOpen}
+  if (currentPath === '/chat' || currentPath === '/workspace') {
+    return (
+      <ChatWorkspace
+        onNavigate={navigateTo}
+        messages={currentSession?.messages || []}
+        isLoading={isLoading}
+        isWakingUp={isWakingUp}
+        activeTool={activeTool}
+        error={error}
+        suggestions={suggestions}
+        suggestionsVisible={suggestionsVisible}
+        onSendMessage={handleSend}
+        onStopStreaming={stopStreaming}
+        onRetry={retryLast}
+        onRegenerate={regenerateLast}
+        onFeedback={sendFeedback}
+        onResetThread={handleResetThread}
         groupedSessions={getGroupedSessions()}
         currentSessionId={currentSessionId}
-        onSelectSession={handleSelectSession}
-        onNewChat={handleNewChat}
+        onSelectSession={selectSession}
         onDeleteSession={deleteSession}
         onClearHistory={clearAllSessions}
-        onDocsClick={() => navigateTo('/doc')}
+        liveProfile={liveProfile}
+        statusText={statusText}
       />
-    </div>
+    );
+  }
+
+  return (
+    <LandingPage
+      onNavigate={navigateTo}
+      onAskInWorkspace={handleAskInWorkspace}
+      liveProfile={liveProfile}
+    />
   );
 }
 

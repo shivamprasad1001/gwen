@@ -11,17 +11,6 @@ export function getKeywordSuggestions(replyText) {
     return shuffled.slice(0, count);
   };
 
-  if (text.includes('trivilabs') || text.includes('agency')) {
-    return pickRandom([
-      "What services does TriviLabs offer?",
-      "How much does TriviLabs charge?",
-      "Who is Shivam's co-founder?",
-      "Tell me about the TriviLabs vision",
-      "Is TriviLabs hiring right now?",
-      "What projects has TriviLabs completed?"
-    ]);
-  }
-
   if (
     text.includes('phd') || 
     text.includes('research') || 
@@ -90,7 +79,6 @@ export function getKeywordSuggestions(replyText) {
   return pickRandom([
     "Tell me about his projects 💻",
     "What are his goals? 🎯",
-    "What is TriviLabs? 🏢",
     "What is his background? 🎓",
     "How can I reach him? ✉️",
     "What are his PhD plans? 📚",

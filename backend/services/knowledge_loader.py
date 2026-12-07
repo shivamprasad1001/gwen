@@ -11,10 +11,10 @@ def get_core_profile() -> str:
     """
     return (
         f"Owner: {settings.OWNER_NAME} — Final-year B.Tech CS (AI & ML) student at "
-        "NITRA Technical Campus, Ghaziabad (AKTU), Co-founder of TriviLabs (trivilabs.in), "
-        "and aspiring Reinforcement Learning & Multi-Agent Systems (MARL) PhD researcher.\n"
+        "NITRA Technical Campus, Ghaziabad (AKTU), and aspiring "
+        "Reinforcement Learning & Multi-Agent Systems (MARL) PhD researcher.\n"
         "Assistant: Gwen — Shivam's personal AI digital twin.\n"
-        "Links: Portfolio shivamprasad1001.in | GitHub github.com/shivamprasad1001 | Agency trivilabs.in"
+        "Links: Portfolio shivamprasad1001.in | GitHub github.com/shivamprasad1001"
     )
 
 

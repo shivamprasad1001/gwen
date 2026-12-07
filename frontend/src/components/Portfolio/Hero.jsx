@@ -1,6 +1,6 @@
 import { LINKS } from "./data";
 
-export default function Hero() {
+export default function Hero({ onChatClick }) {
   return (
     <section id="top" aria-labelledby="hero-title" className="mx-auto max-w-5xl px-4 pb-10 pt-12 md:pt-20">
       <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-pro-accent">Shivam Prasad | AI/ML Engineer</p>
@@ -12,7 +12,8 @@ export default function Hero() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <a
-          href="#demo"
+          href="/chat"
+          onClick={(e) => { e.preventDefault(); onChatClick?.(); }}
           className="rounded-full bg-pro-text-primary px-6 py-3 font-medium text-white hover:opacity-90 dark:bg-white dark:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pro-accent"
         >
           Try Gwen live

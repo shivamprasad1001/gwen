@@ -8,12 +8,12 @@ import Contact from "./Contact";
 export default function PortfolioSite(props) {
   return (
     <div className="min-h-dvh bg-pro-base text-pro-text-primary dark:bg-[#1a1714] dark:text-neutral-100">
-      <a href="#demo" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2">
+      <a href="/chat" onClick={(e) => { e.preventDefault(); props.onChatClick?.(); }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2">
         Skip to live demo
       </a>
-      <Nav />
+      <Nav onChatClick={props.onChatClick} />
       <main>
-        <Hero />
+        <Hero onChatClick={props.onChatClick} />
         <DemoSection {...props} />
         <Products />
         <Method />

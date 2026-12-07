@@ -23,7 +23,7 @@ test('send, stream, and stop flow on /chat', async ({ page }) => {
   });
 
   await page.goto('/chat');
-  const input = page.getByPlaceholder('Ask Gwen anything...');
+  const input = page.getByPlaceholder("Ask about Shivam's RL research, GitHub repos, or availability...");
   await input.fill('Tell me about OrchestratorFlow');
   await input.press('Enter');
 

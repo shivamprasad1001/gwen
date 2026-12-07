@@ -82,7 +82,7 @@ async def tool_list_github_repos(limit: int = 12, sort: str = "updated") -> Dict
 
 
 async def tool_read_portfolio_page(target: str = "portfolio") -> Dict[str, Any]:
-    """Read live content from Shivam's portfolio, blog, TriviLabs, or GitHub profile."""
+    """Read live content from Shivam's portfolio, blog, or GitHub profile."""
     return await fetch_verified_page(target)
 
 
@@ -96,10 +96,9 @@ async def tool_get_resume_link() -> Dict[str, Any]:
 
 
 async def tool_schedule_contact() -> Dict[str, Any]:
-    """Return verified ways to contact or schedule with Shivam / TriviLabs."""
+    """Return verified ways to contact or schedule with Shivam."""
     return {
         "portfolio_contact": "https://shivamprasad1001.in",
-        "agency_contact": "https://trivilabs.in",
         "github": "https://github.com/shivamprasad1001",
         "location": "Ghaziabad, Delhi NCR, India",
         "availability": "Available immediately for AI/ML Engineer roles, Research positions (Remote or Hybrid).",
@@ -260,10 +259,10 @@ def get_openai_tools() -> List[Dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "read_portfolio_page",
-                "description": "Read live content from Shivam's portfolio, blog, trivilabs, or github.",
+                "description": "Read live content from Shivam's portfolio, blog, or github.",
                 "parameters": {
                     "type": "object",
-                    "properties": {"target": {"type": "string", "description": "portfolio | blog | trivilabs | github | URL"}},
+                    "properties": {"target": {"type": "string", "description": "portfolio | blog | github | URL"}},
                     "required": ["target"],
                 },
             },

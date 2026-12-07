@@ -30,7 +30,6 @@ Generate exactly 3 follow-up questions that dig deeper into those specific thing
 
 Rules:
 - Questions must come DIRECTLY from topics YOU mentioned in the reply
-- If you mentioned "TriviLabs" → ask about it
 - If you mentioned "RL and Multi-Agent Systems" → ask about it
 - If you mentioned "Anthropic, OpenAI, DeepMind" → ask about it
 - If you mentioned "BTech-to-PhD" → ask about it

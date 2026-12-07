@@ -377,11 +377,16 @@ async def stream_reply(
                 )
 
                 pending_fn_calls = []
+                raw_model_parts = []
                 async for chunk in stream:
                     usage = getattr(chunk, "usage_metadata", None)
                     if usage:
                         in_tokens = int(getattr(usage, "prompt_token_count", 0) or in_tokens)
                         out_tokens = int(getattr(usage, "candidates_token_count", 0) or out_tokens)
+                    if chunk.candidates and chunk.candidates[0].content and chunk.candidates[0].content.parts:
+                        for part in chunk.candidates[0].content.parts:
+                            if getattr(part, "function_call", None) or getattr(part, "thought_signature", None):
+                                raw_model_parts.append(part)
                     fcs = getattr(chunk, "function_calls", None) or []
                     if fcs:
                         pending_fn_calls.extend(fcs)
@@ -391,7 +396,7 @@ async def stream_reply(
                         yield {"type": "delta", "text": text}
 
                 if pending_fn_calls and len(tool_steps) < settings.MAX_TOOL_CALLS:
-                    model_parts = [
+                    model_parts = raw_model_parts if raw_model_parts else [
                         types.Part.from_function_call(name=fc.name, args=dict(fc.args or {}))
                         for fc in pending_fn_calls
                     ]
