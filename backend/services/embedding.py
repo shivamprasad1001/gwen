@@ -1,30 +1,37 @@
-from google import genai
-from backend.settings import settings
-import logging
 import asyncio
+import logging
+from typing import List
+
+from backend.services.clients import get_gemini_client
+from backend.settings import settings
 
 logger = logging.getLogger(__name__)
 
-# Initialize the new Google GenAI Client
-client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
-async def generate_embedding(text: str) -> list[float]:
+async def generate_embedding(text: str) -> List[float]:
     """
-    Generates a 768-dimensional embedding using Google's modern embedding model.
-    Switched to gemini-embedding-001 as text-embedding-004 is deprecated.
+    Generate a query embedding asynchronously using Google's configured embedding model.
     """
+    client = get_gemini_client()
+    if client is None:
+        raise RuntimeError("Gemini client is not initialized; check GEMINI_API_KEY.")
+
     try:
-        # The new SDK is sync by default; we call it directly here.
-        # gemini-embedding-001 supports adjustable dimensionality.
-        response = client.models.embed_content(
-            model='gemini-embedding-001',
-            contents=text,
-            config={
-                'task_type': 'RETRIEVAL_QUERY',
-                'output_dimensionality': 768  # Crucial to match your Pinecone index
-            }
+        response = await asyncio.wait_for(
+            client.aio.models.embed_content(
+                model=settings.EMBED_MODEL,
+                contents=text,
+                config={
+                    "task_type": "RETRIEVAL_QUERY",
+                    "output_dimensionality": settings.EMBED_DIM,
+                },
+            ),
+            timeout=settings.EMBED_TIMEOUT_SECONDS,
         )
-        return response.embeddings[0].values
+        return list(response.embeddings[0].values)
+    except asyncio.TimeoutError:
+        logger.error(f"Embedding timed out after {settings.EMBED_TIMEOUT_SECONDS}s")
+        raise
     except Exception as e:
-        logger.error(f"Error generating embedding with gemini-embedding-001: {str(e)}")
-        raise e
+        logger.error(f"Error generating embedding with {settings.EMBED_MODEL}: {e}")
+        raise

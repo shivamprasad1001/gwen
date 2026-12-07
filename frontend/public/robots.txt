@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gwen-xi.vercel.app/sitemap.xml

@@ -1,77 +1,142 @@
+@import './styles/tokens.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-base:        #FAF7F2;
-  --bg-surface:     #F3EFE8;
-  --bg-sidebar:     #EDEAE3;
-  --bg-message-bot: #F0EBE1;
-  --bg-message-usr: #E8D5BE;
-  --accent:         #C17D4A;
-  --accent-soft:    #E8D5BE;
-  --text-primary:   #000000;
-  --text-secondary: #4A4540;
-  --text-muted:     #706A64;
-  --text-on-dark:   #FAF7F2;
-  --border:         #E0D9CF;
-  --border-focus:   #C17D4A;
-  --shadow-soft:    0 2px 12px rgba(44, 40, 37, 0.06);
-  --shadow-md:      0 4px 24px rgba(44, 40, 37, 0.10);
-  --radius-sm:      8px;
-  --radius-md:      14px;
-  --radius-lg:      20px;
-  --radius-xl:      28px;
-  --sidebar-width:  280px;
-  --transition:     200ms ease;
-  --transition-md:  300ms ease;
+* {
+  box-sizing: border-box;
 }
 
-* { 
-  box-sizing: border-box; 
-  margin: 0; 
-  padding: 0; 
-}
-
-html, body, #root {
-  height: 100%;
-  height: 100dvh; /* Dynamic Viewport Height for modern mobile browsers */
-  font-family: 'DM Sans', sans-serif;
-  background: var(--bg-base);
+html,
+body,
+#root {
+  min-height: 100%;
+  font-family: 'Commissioner', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-base);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  overflow: hidden; /* No scrollbar on body as per spec */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar { 
-  width: 4px; 
+@keyframes surfaceEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-::-webkit-scrollbar-track { 
-  background: transparent; 
+
+@keyframes panelSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dotPulse {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes citeHighlight {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-surface-enter {
+  animation: surfaceEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-panel-slide {
+  animation: panelSlideIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms ease-out forwards;
+}
+
+.animate-dot-1 {
+  animation: dotPulse 1.2s infinite ease-in-out;
+}
+.animate-dot-2 {
+  animation: dotPulse 1.2s infinite ease-in-out 0.16s;
+}
+.animate-dot-3 {
+  animation: dotPulse 1.2s infinite ease-in-out 0.32s;
+}
+
+.animate-cite-highlight {
+  animation: citeHighlight 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
+  background: rgba(133, 116, 105, 0.28);
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: rgba(133, 116, 105, 0.48);
 }
 
-/* Selection highlight */
 ::selection {
-  background: var(--accent-soft);
-  color: var(--text-primary);
+  background: #FFD4B9;
+  color: #211A16;
 }
 
-/* Scrollbar Utility for smooth mobile swiping without visual scrollbars */
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

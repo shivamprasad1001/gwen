@@ -1,158 +1,195 @@
-import React, { useState, useEffect } from 'react';
-import Sidebar from './components/Sidebar/Sidebar';
-import Header from './components/Header/Header';
-import ChatWindow from './components/Chat/ChatWindow';
-import InputBar from './components/Input/InputBar';
-import SidebarToggle from './components/UI/SidebarToggle';
-import LandingPage from './components/Landing/LandingPage';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSessions } from './hooks/useSessions';
 import { useChat } from './hooks/useChat';
+import { fetchLiveProfile } from './api/client';
+import LandingPage from './components/Landing/LandingPage';
+import ChatWorkspace from './components/Chat/ChatWorkspace';
+import KnowledgeBasePage from './components/Knowledge/KnowledgeBasePage';
+import RagInspectorPage from './components/Inspector/RagInspectorPage';
 import DocPage from './components/DocPage';
 
 function App() {
-  const [hasEntered, setHasEntered] = useState(false);
-  // Session State
-  const { 
-    sessions, 
-    currentSession, 
-    currentSessionId, 
-    createSession, 
-    selectSession, 
+  const {
+    currentSession,
+    currentSessionId,
+    createSession,
+    selectSession,
     updateSessionMessages,
     deleteSession,
     clearAllSessions,
-    getGroupedSessions
+    getGroupedSessions,
   } = useSessions();
 
-  // Chat State
-  const { sendMessage, isLoading, error, suggestions, suggestionsVisible, setSuggestionsVisible } = useChat(
-    currentSessionId, 
-    currentSession?.messages, 
+  const {
+    sendMessage,
+    stopStreaming,
+    retryLast,
+    regenerateLast,
+    sendFeedback,
+    isLoading,
+    isWakingUp,
+    activeTool,
+    error,
+    suggestions,
+    suggestionsVisible,
+  } = useChat(
+    currentSessionId,
+    currentSession?.messages,
     updateSessionMessages
   );
 
-  // UI State
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const [currentPath, setCurrentPath] = useState(window.location.pathname || '/');
+  const [liveProfile, setLiveProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState(null);
+  const [isSyncing, setIsSyncing] = useState(false);
 
-  // Handle URL history state changes (back/forward browser buttons)
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      setCurrentPath(window.location.pathname || '/');
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (path) => {
-    window.history.pushState({}, '', path);
-    setCurrentPath(path);
-  };
-
-  // Handle Window Resize
-  useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (mobile) setSidebarOpen(false);
-      else setSidebarOpen(true);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+  const syncGithub = useCallback(async () => {
+    setIsSyncing(true);
+    setProfileError(null);
+    try {
+      const data = await fetchLiveProfile();
+      setLiveProfile(data);
+    } catch (err) {
+      setProfileError(err?.message || 'Failed to load live profile');
+    } finally {
+      setIsSyncing(false);
+      setProfileLoading(false);
+    }
   }, []);
 
-  const handleNewChat = () => {
-    createSession();
-    if (isMobile) setSidebarOpen(false);
-  };
+  useEffect(() => {
+    let active = true;
+    setProfileLoading(true);
+    fetchLiveProfile()
+      .then((data) => {
+        if (active && data) {
+          setLiveProfile(data);
+          setProfileError(null);
+        }
+      })
+      .catch((err) => {
+        if (active) setProfileError(err?.message || 'Offline');
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const handleSelectSession = (id) => {
-    selectSession(id);
-    if (isMobile) setSidebarOpen(false);
-  };
+  const statusText = useMemo(() => {
+    if (profileLoading && !liveProfile) return 'Connecting to server...';
+    if (!liveProfile) return 'Backend offline';
+    const repoCount = liveProfile.github?.repos?.length ?? 0;
+    const ghState = liveProfile.github?.live ? 'GitHub live' : 'GitHub cached';
+    return `${repoCount} repos · ${ghState}`;
+  }, [profileLoading, liveProfile]);
 
-  const handleSend = async (text) => {
-    let activeId = currentSessionId;
-    
-    // Create session if none exists
-    if (!activeId) {
-      activeId = createSession();
+  const navigateTo = useCallback((path) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
     }
-    
-    // Send message (useChat handles the logic)
-    await sendMessage(text, activeId);
-  };
+    setCurrentPath(path);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleSend = useCallback(
+    async (text) => {
+      let activeId = currentSessionId;
+      if (!activeId) {
+        activeId = createSession();
+      }
+      await sendMessage(text, activeId);
+    },
+    [currentSessionId, createSession, sendMessage]
+  );
+
+  const handleAskInWorkspace = useCallback(
+    async (prompt) => {
+      navigateTo('/chat');
+      const activeId = currentSessionId || createSession();
+      await sendMessage(prompt, activeId);
+    },
+    [navigateTo, currentSessionId, createSession, sendMessage]
+  );
+
+  const handleResetThread = useCallback(() => {
+    createSession();
+  }, [createSession]);
 
   if (currentPath === '/doc' || currentPath === '/docs') {
     return <DocPage onBack={() => navigateTo('/')} />;
   }
 
-  if (!hasEntered) {
-    return <LandingPage onEnter={() => setHasEntered(true)} />;
+  if (currentPath === '/knowledge') {
+    return (
+      <KnowledgeBasePage
+        onNavigate={navigateTo}
+        liveProfile={liveProfile}
+        profileLoading={profileLoading}
+        profileError={profileError}
+        onSyncGithub={syncGithub}
+        isSyncing={isSyncing}
+        statusText={statusText}
+      />
+    );
+  }
+
+  if (currentPath === '/inspector') {
+    return (
+      <RagInspectorPage
+        onNavigate={navigateTo}
+        messages={currentSession?.messages || []}
+        liveProfile={liveProfile}
+        statusText={statusText}
+      />
+    );
+  }
+
+  if (currentPath === '/chat' || currentPath === '/workspace') {
+    return (
+      <ChatWorkspace
+        onNavigate={navigateTo}
+        messages={currentSession?.messages || []}
+        isLoading={isLoading}
+        isWakingUp={isWakingUp}
+        activeTool={activeTool}
+        error={error}
+        suggestions={suggestions}
+        suggestionsVisible={suggestionsVisible}
+        onSendMessage={handleSend}
+        onStopStreaming={stopStreaming}
+        onRetry={retryLast}
+        onRegenerate={regenerateLast}
+        onFeedback={sendFeedback}
+        onResetThread={handleResetThread}
+        groupedSessions={getGroupedSessions()}
+        currentSessionId={currentSessionId}
+        onSelectSession={selectSession}
+        onDeleteSession={deleteSession}
+        onClearHistory={clearAllSessions}
+        liveProfile={liveProfile}
+        statusText={statusText}
+      />
+    );
   }
 
   return (
-    <div className="flex h-[100dvh] w-full bg-warm-base overflow-hidden relative font-sans text-warm-text-primary">
-      
-      {/* Sidebar Component */}
-      <Sidebar 
-        isOpen={sidebarOpen}
-        groupedSessions={getGroupedSessions()}
-        currentSessionId={currentSessionId}
-        onSelectSession={handleSelectSession}
-        onNewChat={handleNewChat}
-        onDeleteSession={deleteSession}
-        onClearHistory={clearAllSessions}
-        onDocsClick={() => navigateTo('/doc')}
-      />
-
-      {/* Mobile Overlay */}
-      {isMobile && sidebarOpen && (
-        <div 
-          onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-[#2C2825]/30 backdrop-blur-[2px] z-40 transition-opacity duration-300" 
-        />
-      )}
-
-      {/* Main Container */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {/* Toggle Button */}
-        <SidebarToggle 
-          isOpen={sidebarOpen} 
-          onToggle={() => setSidebarOpen(prev => !prev)} 
-        />
-
-        {/* Header Bar */}
-        <Header onDocsClick={() => navigateTo('/doc')} />
-
-        {/* Primary Chat View */}
-        <ChatWindow 
-          messages={currentSession?.messages || []} 
-          isLoading={isLoading} 
-          onSendMessage={handleSend}
-        />
-
-        {/* Sticky Input Bar */}
-        <InputBar 
-          onSend={handleSend} 
-          isLoading={isLoading} 
-          suggestions={suggestions}
-          suggestionsVisible={suggestionsVisible}
-          setSuggestionsVisible={setSuggestionsVisible}
-        />
-
-        {/* Global Error Banner */}
-        {error && (
-          <div className="absolute top-[72px] left-1/2 -translate-x-1/2 z-50">
-            <div className="bg-warm-message-usr text-black px-4 py-2 rounded-full text-xs shadow-md border border-white/10 animate-in fade-in slide-in-from-top-2">
-              {error}
-            </div>
-          </div>
-        )}
-      </main>
-    </div>
+    <LandingPage
+      onNavigate={navigateTo}
+      onAskInWorkspace={handleAskInWorkspace}
+      liveProfile={liveProfile}
+    />
   );
 }
 

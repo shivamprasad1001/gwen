@@ -164,7 +164,7 @@ except Exception as e:
   };
 
   return (
-    <div className="flex h-[100dvh] w-full bg-warm-base text-warm-text-primary overflow-hidden font-sans">
+    <div className="flex h-[100dvh] w-full bg-pro-base text-pro-text-primary overflow-hidden font-sans">
       <style>{`
         .scrollbar-none::-webkit-scrollbar {
           display: none;
@@ -176,35 +176,35 @@ except Exception as e:
       `}</style>
 
       {/* Doc Sidebar Navigation (Desktop) */}
-      <aside className="w-64 bg-warm-sidebar border-r border-warm-border hidden md:flex flex-col h-full shrink-0">
-        <div className="p-6 border-b border-warm-border flex items-center gap-2">
-          <BookOpen className="text-warm-accent" size={20} />
-          <h1 className="font-lora italic text-[17px] text-warm-accent font-medium">Gwen Developer</h1>
+      <aside className="w-64 bg-pro-sidebar border-r border-pro-border hidden md:flex flex-col h-full shrink-0">
+        <div className="p-6 border-b border-pro-border flex items-center gap-2">
+          <BookOpen className="text-pro-accent" size={20} />
+          <h1 className="font-lora italic text-[17px] text-pro-accent font-medium">Gwen Developer</h1>
         </div>
         <nav className="flex-1 p-4 overflow-y-auto space-y-1">
-          <a href="#overview" onClick={(e) => handleNavClick(e, 'overview')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium">
+          <a href="#overview" onClick={(e) => handleNavClick(e, 'overview')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium">
             <BookOpen size={16} /> Overview
           </a>
-          <a href="#auth" onClick={(e) => handleNavClick(e, 'auth')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium">
+          <a href="#auth" onClick={(e) => handleNavClick(e, 'auth')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium">
             <Key size={16} /> Authentication
           </a>
-          <a href="#chat" onClick={(e) => handleNavClick(e, 'chat')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium">
+          <a href="#chat" onClick={(e) => handleNavClick(e, 'chat')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium">
             <Terminal size={16} /> POST /chat
           </a>
-          <a href="#suggestions" onClick={(e) => handleNavClick(e, 'suggestions')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium">
+          <a href="#suggestions" onClick={(e) => handleNavClick(e, 'suggestions')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium">
             <Settings size={16} /> POST /suggestions
           </a>
-          <a href="#tailoring" onClick={(e) => handleNavClick(e, 'tailoring')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium">
+          <a href="#tailoring" onClick={(e) => handleNavClick(e, 'tailoring')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium">
             <Settings size={16} /> App Context Tailoring
           </a>
-          <a href="#boilerplates" onClick={(e) => handleNavClick(e, 'boilerplates')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium">
+          <a href="#boilerplates" onClick={(e) => handleNavClick(e, 'boilerplates')} className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium">
             <Code size={16} /> Integration Boilerplates
           </a>
         </nav>
-        <div className="p-4 border-t border-warm-border">
+        <div className="p-4 border-t border-pro-border">
           <button 
             onClick={onBack}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 border border-warm-border text-warm-text-secondary text-sm font-medium rounded-md hover:bg-warm-surface active:scale-[0.98] transition-all"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 border border-pro-border text-pro-text-secondary text-sm font-medium rounded-md hover:bg-pro-surface active:scale-[0.98] transition-all"
           >
             <ArrowLeft size={16} /> Back to Chat
           </button>
@@ -220,15 +220,15 @@ except Exception as e:
       )}
 
       {/* Mobile Drawer Sidebar Navigation */}
-      <aside className={`fixed inset-y-0 left-0 w-72 bg-warm-sidebar border-r border-warm-border z-50 md:hidden transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-out flex flex-col h-full`}>
-        <div className="p-6 border-b border-warm-border flex items-center justify-between">
+      <aside className={`fixed inset-y-0 left-0 w-72 bg-pro-sidebar border-r border-pro-border z-50 md:hidden transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-out flex flex-col h-full`}>
+        <div className="p-6 border-b border-pro-border flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BookOpen className="text-warm-accent" size={20} />
-            <h1 className="font-lora italic text-[17px] text-warm-accent font-medium">Gwen Developer</h1>
+            <BookOpen className="text-pro-accent" size={20} />
+            <h1 className="font-lora italic text-[17px] text-pro-accent font-medium">Gwen Developer</h1>
           </div>
           <button 
             onClick={() => setIsMobileMenuOpen(false)}
-            className="p-1 text-warm-text-secondary hover:text-warm-accent rounded-full hover:bg-warm-accent-soft/20 transition-all"
+            className="p-1 text-pro-text-secondary hover:text-pro-accent rounded-full hover:bg-pro-accent-soft/20 transition-all"
             aria-label="Close menu"
           >
             <X size={20} />
@@ -238,53 +238,53 @@ except Exception as e:
           <a 
             href="#overview" 
             onClick={(e) => handleNavClick(e, 'overview')}
-            className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium"
+            className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium"
           >
             <BookOpen size={16} /> Overview
           </a>
           <a 
             href="#auth" 
             onClick={(e) => handleNavClick(e, 'auth')}
-            className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium"
+            className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium"
           >
             <Key size={16} /> Authentication
           </a>
           <a 
             href="#chat" 
             onClick={(e) => handleNavClick(e, 'chat')}
-            className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium"
+            className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium"
           >
             <Terminal size={16} /> POST /chat
           </a>
           <a 
             href="#suggestions" 
             onClick={(e) => handleNavClick(e, 'suggestions')}
-            className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium"
+            className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium"
           >
             <Settings size={16} /> POST /suggestions
           </a>
           <a 
             href="#tailoring" 
             onClick={(e) => handleNavClick(e, 'tailoring')}
-            className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium"
+            className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium"
           >
             <Settings size={16} /> App Context Tailoring
           </a>
           <a 
             href="#boilerplates" 
             onClick={(e) => handleNavClick(e, 'boilerplates')}
-            className="flex items-center gap-2.5 px-3 py-2 text-sm text-warm-text-secondary hover:text-warm-accent rounded-md hover:bg-warm-accent-soft/20 transition-all font-medium"
+            className="flex items-center gap-2.5 px-3 py-2 text-sm text-pro-text-secondary hover:text-pro-accent rounded-md hover:bg-pro-accent-soft/20 transition-all font-medium"
           >
             <Code size={16} /> Integration Boilerplates
           </a>
         </nav>
-        <div className="p-4 border-t border-warm-border">
+        <div className="p-4 border-t border-pro-border">
           <button 
             onClick={() => {
               setIsMobileMenuOpen(false);
               onBack();
             }}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-warm-border text-warm-text-secondary text-sm font-medium rounded-md hover:bg-warm-surface active:scale-[0.98] transition-all"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-pro-border text-pro-text-secondary text-sm font-medium rounded-md hover:bg-pro-surface active:scale-[0.98] transition-all"
           >
             <ArrowLeft size={16} /> Back to Chat
           </button>
@@ -294,24 +294,24 @@ except Exception as e:
       {/* Main Documentation Area */}
       <main className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Mobile Header */}
-        <header className="flex items-center justify-between px-6 py-4 border-b border-warm-border bg-warm-base md:hidden z-30">
-          <button onClick={onBack} className="flex items-center gap-1.5 text-warm-text-secondary text-sm font-medium">
+        <header className="flex items-center justify-between px-6 py-4 border-b border-pro-border bg-pro-base md:hidden z-30">
+          <button onClick={onBack} className="flex items-center gap-1.5 text-pro-text-secondary text-sm font-medium">
             <ArrowLeft size={16} /> Back
           </button>
-          <h2 className="font-lora italic text-[17px] text-warm-accent font-medium">Gwen API Docs</h2>
-          <button onClick={() => setIsMobileMenuOpen(true)} className="p-1 text-warm-text-secondary hover:text-warm-accent animate-pulse-subtle" aria-label="Open menu">
+          <h2 className="font-lora italic text-[17px] text-pro-accent font-medium">Gwen API Docs</h2>
+          <button onClick={() => setIsMobileMenuOpen(true)} className="p-1 text-pro-text-secondary hover:text-pro-accent animate-pulse-subtle" aria-label="Open menu">
             <Menu size={22} />
           </button>
         </header>
 
         {/* Mobile Horizontal Sub-Navigation Tab Bar */}
-        <div className="flex md:hidden overflow-x-auto scrollbar-none px-4 py-2.5 bg-warm-sidebar border-b border-warm-border gap-2 whitespace-nowrap scroll-smooth select-none">
-          <a href="#overview" onClick={(e) => handleNavClick(e, 'overview')} className="text-xs font-semibold px-3 py-1.5 bg-warm-base hover:bg-warm-accent-soft/25 text-warm-text-secondary hover:text-warm-accent rounded-full transition-all">Overview</a>
-          <a href="#auth" onClick={(e) => handleNavClick(e, 'auth')} className="text-xs font-semibold px-3 py-1.5 bg-warm-base hover:bg-warm-accent-soft/25 text-warm-text-secondary hover:text-warm-accent rounded-full transition-all">Authentication</a>
-          <a href="#chat" onClick={(e) => handleNavClick(e, 'chat')} className="text-xs font-semibold px-3 py-1.5 bg-warm-base hover:bg-warm-accent-soft/25 text-warm-text-secondary hover:text-warm-accent rounded-full transition-all">POST /chat</a>
-          <a href="#suggestions" onClick={(e) => handleNavClick(e, 'suggestions')} className="text-xs font-semibold px-3 py-1.5 bg-warm-base hover:bg-warm-accent-soft/25 text-warm-text-secondary hover:text-warm-accent rounded-full transition-all">POST /suggestions</a>
-          <a href="#tailoring" onClick={(e) => handleNavClick(e, 'tailoring')} className="text-xs font-semibold px-3 py-1.5 bg-warm-base hover:bg-warm-accent-soft/25 text-warm-text-secondary hover:text-warm-accent rounded-full transition-all">App Context</a>
-          <a href="#boilerplates" onClick={(e) => handleNavClick(e, 'boilerplates')} className="text-xs font-semibold px-3 py-1.5 bg-warm-base hover:bg-warm-accent-soft/25 text-warm-text-secondary hover:text-warm-accent rounded-full transition-all">Integration</a>
+        <div className="flex md:hidden overflow-x-auto scrollbar-none px-4 py-2.5 bg-pro-sidebar border-b border-pro-border gap-2 whitespace-nowrap scroll-smooth select-none">
+          <a href="#overview" onClick={(e) => handleNavClick(e, 'overview')} className="text-xs font-semibold px-3 py-1.5 bg-pro-base hover:bg-pro-accent-soft/25 text-pro-text-secondary hover:text-pro-accent rounded-full transition-all">Overview</a>
+          <a href="#auth" onClick={(e) => handleNavClick(e, 'auth')} className="text-xs font-semibold px-3 py-1.5 bg-pro-base hover:bg-pro-accent-soft/25 text-pro-text-secondary hover:text-pro-accent rounded-full transition-all">Authentication</a>
+          <a href="#chat" onClick={(e) => handleNavClick(e, 'chat')} className="text-xs font-semibold px-3 py-1.5 bg-pro-base hover:bg-pro-accent-soft/25 text-pro-text-secondary hover:text-pro-accent rounded-full transition-all">POST /chat</a>
+          <a href="#suggestions" onClick={(e) => handleNavClick(e, 'suggestions')} className="text-xs font-semibold px-3 py-1.5 bg-pro-base hover:bg-pro-accent-soft/25 text-pro-text-secondary hover:text-pro-accent rounded-full transition-all">POST /suggestions</a>
+          <a href="#tailoring" onClick={(e) => handleNavClick(e, 'tailoring')} className="text-xs font-semibold px-3 py-1.5 bg-pro-base hover:bg-pro-accent-soft/25 text-pro-text-secondary hover:text-pro-accent rounded-full transition-all">App Context</a>
+          <a href="#boilerplates" onClick={(e) => handleNavClick(e, 'boilerplates')} className="text-xs font-semibold px-3 py-1.5 bg-pro-base hover:bg-pro-accent-soft/25 text-pro-text-secondary hover:text-pro-accent rounded-full transition-all">Integration</a>
         </div>
 
         {/* Scrollable Document Content */}
@@ -319,19 +319,19 @@ except Exception as e:
           <div className="max-w-4xl mx-auto px-6 md:px-12 space-y-12">
             {/* Header Description */}
             <section id="overview" className="space-y-4">
-            <h1 className="font-lora text-3xl font-medium text-warm-text-primary">Gwen API Documentation</h1>
-            <p className="text-warm-text-secondary leading-relaxed text-sm md:text-base">
+            <h1 className="font-lora text-3xl font-medium text-pro-text-primary">Gwen API Documentation</h1>
+            <p className="text-pro-text-secondary leading-relaxed text-sm md:text-base">
               Integrate Gwen, Shivam's digital twin, into your own portfolio websites, chat applications, or developer consoles. 
               The backend handles authentication, dynamically loaded context models (Pinecone RAG database), custom prompt orchestration, and session history management.
             </p>
           </section>
 
           {/* Authentication Section */}
-          <section id="auth" className="space-y-4 border-t border-warm-border pt-8">
-            <h2 className="text-xl font-medium font-lora text-warm-text-primary flex items-center gap-2">
-              <Key className="text-warm-accent" size={20} /> Authentication
+          <section id="auth" className="space-y-4 border-t border-pro-border pt-8">
+            <h2 className="text-xl font-medium font-lora text-pro-text-primary flex items-center gap-2">
+              <Key className="text-pro-accent" size={20} /> Authentication
             </h2>
-            <p className="text-warm-text-secondary leading-relaxed text-sm">
+            <p className="text-pro-text-secondary leading-relaxed text-sm">
               The API uses custom API keys passed in the header to authenticate applications. 
               Always keep your key secure and do not expose it on public frontend clients if you want to avoid rate-limiting.
             </p>
@@ -340,7 +340,7 @@ except Exception as e:
                 <span className="font-mono text-emerald-400 font-semibold">// Required Header</span>
                 <button 
                   onClick={() => handleCopy('auth-header', 'X-Gwen-API-Key: sk_gwen_live_xxxxxxxxxxxxxxxxxxxxxxxx')}
-                  className="text-warm-text-muted hover:text-white transition-colors duration-150 p-1 rounded hover:bg-white/5 flex items-center gap-1.5 font-sans font-medium text-xs"
+                  className="text-pro-text-muted hover:text-white transition-colors duration-150 p-1 rounded hover:bg-white/5 flex items-center gap-1.5 font-sans font-medium text-xs"
                 >
                   {copiedId === 'auth-header' ? (
                     <span className="text-emerald-400 flex items-center gap-1">
@@ -353,58 +353,58 @@ except Exception as e:
                   )}
                 </button>
               </div>
-              <div className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-warm-accent-soft whitespace-pre scrollbar-none">
-                <span className="text-warm-accent-soft">X-Gwen-API-Key: </span>
+              <div className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-pro-accent-soft whitespace-pre scrollbar-none">
+                <span className="text-pro-accent-soft">X-Gwen-API-Key: </span>
                 <span className="text-[#a89880]">sk_gwen_live_xxxxxxxxxxxxxxxxxxxxxxxx</span>
               </div>
             </div>
           </section>
 
           {/* Chat Endpoint */}
-          <section id="chat" className="space-y-4 border-t border-warm-border pt-8">
+          <section id="chat" className="space-y-4 border-t border-pro-border pt-8">
             <div className="flex items-center gap-3">
               <span className="bg-emerald-500/10 text-emerald-600 font-mono text-xs px-2.5 py-1 rounded font-bold border border-emerald-500/20">POST</span>
-              <h2 className="text-xl font-medium font-lora text-warm-text-primary">/api/chat</h2>
+              <h2 className="text-xl font-medium font-lora text-pro-text-primary">/api/chat</h2>
             </div>
-            <p className="text-warm-text-secondary text-sm">
+            <p className="text-pro-text-secondary text-sm">
               Query the LLM agent using Shivam's RAG identity dataset. This executes context generation and response assembly.
             </p>
 
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-warm-text-muted mt-4">Payload Parameters</h3>
-            <div className="border border-warm-border rounded-lg overflow-x-auto shadow-sm">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-pro-text-muted mt-4">Payload Parameters</h3>
+            <div className="border border-pro-border rounded-lg overflow-x-auto shadow-sm">
               <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[550px] md:min-w-0">
                 <thead>
-                  <tr className="bg-warm-surface border-b border-warm-border text-warm-text-secondary font-medium">
+                  <tr className="bg-pro-surface border-b border-pro-border text-pro-text-secondary font-medium">
                     <th className="p-3">Field</th>
                     <th className="p-3">Type</th>
                     <th className="p-3">Requirement</th>
                     <th className="p-3">Description</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-warm-border">
-                  <tr className="hover:bg-warm-surface/20">
-                    <td className="p-3 font-mono font-semibold text-warm-accent">message</td>
-                    <td className="p-3 text-warm-text-secondary">string</td>
+                <tbody className="divide-y divide-pro-border">
+                  <tr className="hover:bg-pro-surface/20">
+                    <td className="p-3 font-mono font-semibold text-pro-accent">message</td>
+                    <td className="p-3 text-pro-text-secondary">string</td>
                     <td className="p-3 text-red-500 font-medium">Required</td>
-                    <td className="p-3 text-warm-text-muted">The user's query text.</td>
+                    <td className="p-3 text-pro-text-muted">The user's query text.</td>
                   </tr>
-                  <tr className="hover:bg-warm-surface/20">
-                    <td className="p-3 font-mono font-semibold text-warm-accent">app_id</td>
-                    <td className="p-3 text-warm-text-secondary">string</td>
-                    <td className="p-3 text-warm-text-secondary">Optional</td>
-                    <td className="p-3 text-warm-text-muted">Custom tailors prompt personality (<code className="bg-warm-surface px-1 py-0.5 rounded text-xs">portfolio</code> or <code className="bg-warm-surface px-1 py-0.5 rounded text-xs">gwen-site</code>).</td>
+                  <tr className="hover:bg-pro-surface/20">
+                    <td className="p-3 font-mono font-semibold text-pro-accent">app_id</td>
+                    <td className="p-3 text-pro-text-secondary">string</td>
+                    <td className="p-3 text-pro-text-secondary">Optional</td>
+                    <td className="p-3 text-pro-text-muted">Custom tailors prompt personality (<code className="bg-pro-surface px-1 py-0.5 rounded text-xs">portfolio</code> or <code className="bg-pro-surface px-1 py-0.5 rounded text-xs">gwen-site</code>).</td>
                   </tr>
-                  <tr className="hover:bg-warm-surface/20">
-                    <td className="p-3 font-mono font-semibold text-warm-accent">history</td>
-                    <td className="p-3 text-warm-text-secondary">array</td>
-                    <td className="p-3 text-warm-text-secondary">Optional</td>
-                    <td className="p-3 text-warm-text-muted">List of chat rounds: <code className="text-xs">{"[{role: 'user', content: '...'}]"}</code></td>
+                  <tr className="hover:bg-pro-surface/20">
+                    <td className="p-3 font-mono font-semibold text-pro-accent">history</td>
+                    <td className="p-3 text-pro-text-secondary">array</td>
+                    <td className="p-3 text-pro-text-secondary">Optional</td>
+                    <td className="p-3 text-pro-text-muted">List of chat rounds: <code className="text-xs">{"[{role: 'user', content: '...'}]"}</code></td>
                   </tr>
-                  <tr className="hover:bg-warm-surface/20">
-                    <td className="p-3 font-mono font-semibold text-warm-accent">session_id</td>
-                    <td className="p-3 text-warm-text-secondary">string</td>
-                    <td className="p-3 text-warm-text-secondary">Optional</td>
-                    <td className="p-3 text-warm-text-muted">Pass a unique persistent UUID to preserve conversation history.</td>
+                  <tr className="hover:bg-pro-surface/20">
+                    <td className="p-3 font-mono font-semibold text-pro-accent">session_id</td>
+                    <td className="p-3 text-pro-text-secondary">string</td>
+                    <td className="p-3 text-pro-text-secondary">Optional</td>
+                    <td className="p-3 text-pro-text-muted">Pass a unique persistent UUID to preserve conversation history.</td>
                   </tr>
                 </tbody>
               </table>
@@ -416,7 +416,7 @@ except Exception as e:
                 <span className="font-mono text-emerald-400 font-semibold">// Example payload</span>
                 <button 
                   onClick={() => handleCopy('req', `{\n  "message": "What is Shivam's stack?",\n  "app_id": "portfolio",\n  "history": [],\n  "session_id": "00000000-0000-0000-0000-000000000000"\n}`)}
-                  className="text-warm-text-muted hover:text-white transition-colors duration-150 p-1.5 rounded hover:bg-white/5 flex items-center gap-1.5 font-sans font-medium text-xs"
+                  className="text-pro-text-muted hover:text-white transition-colors duration-150 p-1.5 rounded hover:bg-white/5 flex items-center gap-1.5 font-sans font-medium text-xs"
                 >
                   {copiedId === 'req' ? (
                     <span className="text-emerald-400 flex items-center gap-1">
@@ -429,7 +429,7 @@ except Exception as e:
                   )}
                 </button>
               </div>
-              <div className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-warm-accent-soft whitespace-pre scrollbar-none">
+              <div className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-pro-accent-soft whitespace-pre scrollbar-none">
 {`{
   "message": "What is Shivam's stack?",
   "app_id": "portfolio",
@@ -441,12 +441,12 @@ except Exception as e:
           </section>
 
           {/* Suggestions Endpoint */}
-          <section id="suggestions" className="space-y-4 border-t border-warm-border pt-8">
+          <section id="suggestions" className="space-y-4 border-t border-pro-border pt-8">
             <div className="flex items-center gap-3">
               <span className="bg-emerald-500/10 text-emerald-600 font-mono text-xs px-2.5 py-1 rounded font-bold border border-emerald-500/20">POST</span>
-              <h2 className="text-xl font-medium font-lora text-warm-text-primary">/api/suggestions</h2>
+              <h2 className="text-xl font-medium font-lora text-pro-text-primary">/api/suggestions</h2>
             </div>
-            <p className="text-warm-text-secondary text-sm">
+            <p className="text-pro-text-secondary text-sm">
               Generates three dynamic conversational response hints for the user based on the last message pair. This uses no authentication check and can be run openly.
             </p>
             <div className="bg-[#2C2825] border border-white/5 rounded-lg overflow-hidden shadow-md">
@@ -454,7 +454,7 @@ except Exception as e:
                 <span className="font-mono text-emerald-400 font-semibold">// Example payload</span>
                 <button 
                   onClick={() => handleCopy('sug', `{\n  "last_user_message": "Tell me about your RAG setup.",\n  "last_assistant_reply": "I search memories using Pinecone embeddings."\n}`)}
-                  className="text-warm-text-muted hover:text-white transition-colors duration-150 p-1.5 rounded hover:bg-white/5 flex items-center gap-1.5 font-sans font-medium text-xs"
+                  className="text-pro-text-muted hover:text-white transition-colors duration-150 p-1.5 rounded hover:bg-white/5 flex items-center gap-1.5 font-sans font-medium text-xs"
                 >
                   {copiedId === 'sug' ? (
                     <span className="text-emerald-400 flex items-center gap-1">
@@ -467,7 +467,7 @@ except Exception as e:
                   )}
                 </button>
               </div>
-              <div className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-warm-accent-soft whitespace-pre scrollbar-none">
+              <div className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-pro-accent-soft whitespace-pre scrollbar-none">
 {`{
   "last_user_message": "Tell me about your RAG setup.",
   "last_assistant_reply": "I search memories using Pinecone embeddings."
@@ -477,43 +477,43 @@ except Exception as e:
           </section>
 
           {/* App Context Tailoring */}
-          <section id="tailoring" className="space-y-4 border-t border-warm-border pt-8">
-            <h2 className="text-xl font-medium font-lora text-warm-text-primary flex items-center gap-2">
-              <Settings className="text-warm-accent" size={20} /> App Context Tailoring
+          <section id="tailoring" className="space-y-4 border-t border-pro-border pt-8">
+            <h2 className="text-xl font-medium font-lora text-pro-text-primary flex items-center gap-2">
+              <Settings className="text-pro-accent" size={20} /> App Context Tailoring
             </h2>
-            <p className="text-warm-text-secondary leading-relaxed text-sm">
-              Gwen is built with multi-tenant awareness. By sending the optional <code className="bg-warm-surface px-1 py-0.5 rounded text-xs font-mono">app_id</code> parameter, 
+            <p className="text-pro-text-secondary leading-relaxed text-sm">
+              Gwen is built with multi-tenant awareness. By sending the optional <code className="bg-pro-surface px-1 py-0.5 rounded text-xs font-mono">app_id</code> parameter, 
               Gwen alters its prompt style dynamically:
             </p>
-            <ul className="list-disc pl-6 space-y-2 text-warm-text-secondary text-sm">
+            <ul className="list-disc pl-6 space-y-2 text-pro-text-secondary text-sm">
               <li>
-                <span className="font-semibold text-warm-text-primary">portfolio:</span> Guides Gwen to talk like a professional resume twin, prioritizing Shivam's engineering skills, active projects, work history, and contact details.
+                <span className="font-semibold text-pro-text-primary">portfolio:</span> Guides Gwen to talk like a professional resume twin, prioritizing Shivam's engineering skills, active projects, work history, and contact details.
               </li>
               <li>
-                <span className="font-semibold text-warm-text-primary">gwen-site:</span> Guides Gwen to speak about digital identities, reinforcement learning research, future MARL projects, and the architecture of the twin system itself.
+                <span className="font-semibold text-pro-text-primary">gwen-site:</span> Guides Gwen to speak about digital identities, reinforcement learning research, future MARL projects, and the architecture of the twin system itself.
               </li>
             </ul>
           </section>
 
           {/* Integration Boilerplates */}
-          <section id="boilerplates" className="space-y-4 border-t border-warm-border pt-8 pb-16">
-            <h2 className="text-xl font-medium font-lora text-warm-text-primary flex items-center gap-2">
-              <Code className="text-warm-accent" size={20} /> Integration Boilerplates
+          <section id="boilerplates" className="space-y-4 border-t border-pro-border pt-8 pb-16">
+            <h2 className="text-xl font-medium font-lora text-pro-text-primary flex items-center gap-2">
+              <Code className="text-pro-accent" size={20} /> Integration Boilerplates
             </h2>
-            <p className="text-warm-text-secondary text-sm">
+            <p className="text-pro-text-secondary text-sm">
               Choose your language or integration library below to copy-paste directly into your project's codebase.
             </p>
 
             {/* Tab Selectors */}
-            <div className="flex border-b border-warm-border overflow-x-auto scrollbar-none">
+            <div className="flex border-b border-pro-border overflow-x-auto scrollbar-none">
               {Object.entries(tabs).map(([id, item]) => (
                 <button
                   key={id}
                   onClick={() => setActiveTab(id)}
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-all -mb-px whitespace-nowrap ${
                     activeTab === id
-                      ? 'border-warm-accent text-warm-accent'
-                      : 'border-transparent text-warm-text-secondary hover:text-warm-accent'
+                      ? 'border-pro-accent text-pro-accent'
+                      : 'border-transparent text-pro-text-secondary hover:text-pro-accent'
                   }`}
                 >
                   {item.label}
@@ -529,7 +529,7 @@ except Exception as e:
                 </span>
                 <button 
                   onClick={() => handleCopy(activeTab, tabs[activeTab].code)}
-                  className="text-warm-text-muted hover:text-white transition-colors duration-150 p-1.5 rounded hover:bg-white/5 flex items-center gap-1.5 font-sans font-medium text-xs"
+                  className="text-pro-text-muted hover:text-white transition-colors duration-150 p-1.5 rounded hover:bg-white/5 flex items-center gap-1.5 font-sans font-medium text-xs"
                 >
                   {copiedId === activeTab ? (
                     <span className="text-emerald-400 flex items-center gap-1">
@@ -542,7 +542,7 @@ except Exception as e:
                   )}
                 </button>
               </div>
-              <div className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-warm-accent-soft whitespace-pre scrollbar-none">
+              <div className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-pro-accent-soft whitespace-pre scrollbar-none">
                 {tabs[activeTab].code}
               </div>
             </div>

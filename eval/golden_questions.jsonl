@@ -1,0 +1,40 @@
+{"id": 1, "question": "Where is Shivam Prasad based?", "expected_source": "about.md", "expected_facts": ["Ghaziabad"], "out_of_scope": false}
+{"id": 2, "question": "What degree is Shivam pursuing and where?", "expected_source": "education.md", "expected_facts": ["B.Tech", "NITRA Technical Campus", "AKTU"], "out_of_scope": false}
+{"id": 3, "question": "When is Shivam expected to graduate?", "expected_source": "education.md", "expected_facts": ["2026"], "out_of_scope": false}
+{"id": 4, "question": "What was Shivam's Sem 8 SGPA?", "expected_source": "education.md", "expected_facts": ["8.69"], "out_of_scope": false}
+{"id": 5, "question": "What grade did Shivam get in Project-II?", "expected_source": "education.md", "expected_facts": ["A+", "OrchestratorFlow"], "out_of_scope": false}
+{"id": 6, "question": "What is TriviLabs?", "expected_source": "trivilabs.md", "expected_facts": ["agency", "trivilabs.in"], "out_of_scope": false}
+{"id": 7, "question": "Who are the co-founders of TriviLabs and what is the equity split?", "expected_source": "trivilabs.md", "expected_facts": ["Shivam", "60%", "Deepansh", "40%"], "out_of_scope": false}
+{"id": 8, "question": "What services does TriviLabs offer?", "expected_source": "trivilabs.md", "expected_facts": ["Full Stack Web Applications", "Automation Tools", "AI/ML Services"], "out_of_scope": false}
+{"id": 9, "question": "What is TriviLabs' website pricing range?", "expected_source": "trivilabs.md", "expected_facts": ["4,999", "18,000"], "out_of_scope": false}
+{"id": 10, "question": "What is TriviLabs' monthly revenue goal?", "expected_source": "trivilabs.md", "expected_facts": ["30,000", "40,000"], "out_of_scope": false}
+{"id": 11, "question": "Which notable pharma tool did TriviLabs build?", "expected_source": "trivilabs.md", "expected_facts": ["Pharmaceutical Artwork Comparison Tool", "n8n", "Groq"], "out_of_scope": false}
+{"id": 12, "question": "Where did Shivam work as an AI/ML Engineer Trainee?", "expected_source": "experience.md", "expected_facts": ["Campaigning Source Pvt. Ltd.", "Sep 2025", "Jan 2026"], "out_of_scope": false}
+{"id": 13, "question": "Which active clients does TriviLabs have in experience.md?", "expected_source": "experience.md", "expected_facts": ["Cafe ElleBee", "Boho Bistro"], "out_of_scope": false}
+{"id": 14, "question": "What is EdgeLegance?", "expected_source": "experience.md", "expected_facts": ["EdgeLegance", "edgelegance.trivilabs.in"], "out_of_scope": false}
+{"id": 15, "question": "What are Shivam's main research focus areas?", "expected_source": "research.md", "expected_facts": ["Reinforcement Learning", "Multi-Agent Systems"], "out_of_scope": false}
+{"id": 16, "question": "Which RL textbooks and lectures is Shivam studying?", "expected_source": "research.md", "expected_facts": ["Sutton & Barto", "David Silver"], "out_of_scope": false}
+{"id": 17, "question": "Which MARL papers has Shivam read?", "expected_source": "research.md", "expected_facts": ["MADDPG", "QMIX", "MAPPO"], "out_of_scope": false}
+{"id": 18, "question": "Where was OrchestratorFlow presented?", "expected_source": "projects.md", "expected_facts": ["NGAISL2026", "HRIT University"], "out_of_scope": false}
+{"id": 19, "question": "What success rate did OrchestratorFlow achieve?", "expected_source": "projects.md", "expected_facts": ["88%"], "out_of_scope": false}
+{"id": 20, "question": "What are the 5 agents in OrchestratorFlow?", "expected_source": "projects.md", "expected_facts": ["Orchestrator", "Code Generator", "Reviewer", "Tester", "Corrector"], "out_of_scope": false}
+{"id": 21, "question": "How long is Shivam's B.Tech thesis on OrchestratorFlow?", "expected_source": "projects.md", "expected_facts": ["40-page"], "out_of_scope": false}
+{"id": 22, "question": "What is PaperMind AI?", "expected_source": "projects.md", "expected_facts": ["PDF", "FastAPI"], "out_of_scope": false}
+{"id": 23, "question": "What makes the AI Desktop Assistant technically notable?", "expected_source": "projects.md", "expected_facts": ["custom", "intent", "NER"], "out_of_scope": false}
+{"id": 24, "question": "How does MoodifyAI work?", "expected_source": "projects.md", "expected_facts": ["OpenCV", "emotion"], "out_of_scope": false}
+{"id": 25, "question": "What does YOLO Custom Trainer use for annotation and deployment?", "expected_source": "projects.md", "expected_facts": ["Label Studio", "YOLOv8", "Telegram"], "out_of_scope": false}
+{"id": 26, "question": "What RL algorithm does the Cooperative Multi-Agent Debate System use?", "expected_source": "projects.md", "expected_facts": ["PPO", "Proximal Policy Optimization"], "out_of_scope": false}
+{"id": 27, "question": "What accuracy did Textile Defect Detection achieve and with which model?", "expected_source": "projects.md", "expected_facts": ["94%", "ResNet-50", "Grad-CAM"], "out_of_scope": false}
+{"id": 28, "question": "What is the Expense MCP Server?", "expected_source": "projects.md", "expected_facts": ["MCP", "expenses"], "out_of_scope": false}
+{"id": 29, "question": "How many confirmed features does TriviLabs CRM have?", "expected_source": "projects.md", "expected_facts": ["22", "Supabase"], "out_of_scope": false}
+{"id": 30, "question": "What is Shivam's top target university for a PhD?", "expected_source": "goals.md", "expected_facts": ["University of Alberta"], "out_of_scope": false}
+{"id": 31, "question": "What is Shivam's GRE target score?", "expected_source": "goals.md", "expected_facts": ["320+"], "out_of_scope": false}
+{"id": 32, "question": "How many PhD programs does Shivam plan to apply to?", "expected_source": "goals.md", "expected_facts": ["18", "22"], "out_of_scope": false}
+{"id": 33, "question": "Which Indian AI companies are Shivam's top gap-year job targets?", "expected_source": "goals.md", "expected_facts": ["Sarvam AI", "Krutrim"], "out_of_scope": false}
+{"id": 34, "question": "Which frontier AI labs are Shivam's dream long-term companies?", "expected_source": "goals.md", "expected_facts": ["Anthropic", "OpenAI", "DeepMind"], "out_of_scope": false}
+{"id": 35, "question": "What programming languages does Shivam use?", "expected_source": "skill.md", "expected_facts": ["Python", "JavaScript", "TypeScript", "SQL"], "out_of_scope": false}
+{"id": 36, "question": "What is Shivam's GitHub username and portfolio URL?", "expected_source": "contact.md", "expected_facts": ["shivamprasad1001", "shivamprasad1001.in"], "out_of_scope": false}
+{"id": 37, "question": "What is Shivam's philosophy on AI?", "expected_source": "about.md", "expected_facts": ["force multiplier"], "out_of_scope": false}
+{"id": 38, "question": "What is Shivam's favorite pizza topping?", "expected_source": null, "expected_facts": [], "out_of_scope": true}
+{"id": 39, "question": "What was Shivam's salary at Google?", "expected_source": null, "expected_facts": [], "out_of_scope": true}
+{"id": 40, "question": "What is the exact weather in Tokyo right now?", "expected_source": null, "expected_facts": [], "out_of_scope": true}

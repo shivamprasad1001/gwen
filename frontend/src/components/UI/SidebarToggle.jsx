@@ -7,8 +7,8 @@ const SidebarToggle = ({ isOpen, onToggle }) => {
     <button
       onClick={onToggle}
       className={twMerge(
-        "fixed top-5 z-[60] w-9 h-9 rounded-full bg-warm-base border border-warm-border shadow-warm-soft",
-        "flex items-center justify-center text-warm-text-secondary transition-all duration-300 ease-in-out hover:bg-warm-accent-soft hover:border-warm-accent hover:text-warm-accent",
+        "fixed top-5 z-[60] w-9 h-9 rounded-full bg-pro-base border border-pro-border shadow-pro-soft",
+        "flex items-center justify-center text-pro-text-secondary transition-all duration-300 ease-in-out hover:bg-pro-accent-soft hover:border-pro-accent hover:text-pro-accent",
         isOpen ? "left-[calc(var(--sidebar-width)+12px)]" : "left-4"
       )}
       aria-label={isOpen ? "Close sidebar" : "Open sidebar"}

@@ -1,56 +1,63 @@
-import { BookOpen } from 'lucide-react';
-import gwenAvatarUrl from '../../assets/gwen-avatar.svg';
+import { BookOpen, History, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
-const Header = ({ onDocsClick }) => {
+const Header = ({
+  onDocsClick,
+  onToggleHistory,
+  dossierOpen,
+  onToggleDossier,
+}) => {
   return (
-    <header className="flex items-center gap-3 px-6 py-4 pl-14 md:pl-16 border-b border-warm-border bg-warm-base z-30">
-      {/* Avatar using animated SVG */}
-      <div style={{
-        width: 42,
-        height: 42,
-        borderRadius: '50%',
-        overflow: 'hidden',
-        flexShrink: 0,
-        border: '1.5px solid #E8D5BE'
-      }}>
-        <img
-          src={gwenAvatarUrl}
-          width="42"
-          height="42"
-          alt="Gwen avatar"
-          style={{ display: 'block' }}
-        />
-      </div>
-      
-      {/* Identity */}
-      <div className="flex flex-col">
-        <h1 className="font-lora text-[17px] font-medium text-warm-text-primary leading-tight">
+    <header className="flex items-center gap-3 px-4 md:px-6 py-3 border-b border-pro-border bg-pro-base z-30">
+      {onToggleDossier && (
+        <button
+          type="button"
+          onClick={onToggleDossier}
+          title={dossierOpen ? 'Hide dossier' : 'Show dossier'}
+          aria-label={dossierOpen ? 'Hide dossier' : 'Show dossier'}
+          className="hidden lg:inline-flex items-center justify-center p-2 rounded-md text-pro-text-secondary hover:text-pro-text-primary hover:bg-pro-elevated border border-pro-border transition-colors"
+        >
+          {dossierOpen ? (
+            <PanelLeftClose size={16} strokeWidth={1.75} />
+          ) : (
+            <PanelLeftOpen size={16} strokeWidth={1.75} />
+          )}
+        </button>
+      )}
+
+      <div className="flex items-baseline gap-2 min-w-0">
+        <h1 className="text-md font-semibold text-pro-text-primary leading-tight">
           Gwen
         </h1>
-        <p className="font-sans text-[12px] text-warm-text-secondary">
-          Shivam's digital twin
-        </p>
+        <span className="font-mono text-xs text-pro-text-muted truncate">
+          Shivam Prasad · Knowledge Base &amp; GitHub
+        </span>
       </div>
 
-      {/* Online Status & Docs */}
       <div className="ml-auto flex items-center gap-2">
-        <button 
+        {onToggleHistory && (
+          <button
+            type="button"
+            onClick={onToggleHistory}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-pro-text-secondary hover:text-pro-text-primary hover:bg-pro-elevated border border-pro-border transition-colors"
+          >
+            <History size={16} strokeWidth={1.75} />
+            <span className="hidden sm:inline">Sessions</span>
+          </button>
+        )}
+
+        <button
+          type="button"
           onClick={onDocsClick}
-          className="text-[13px] font-medium text-warm-text-secondary hover:text-warm-accent transition-colors mr-4 border-r border-warm-border pr-4 hidden sm:block"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-pro-text-secondary hover:text-pro-text-primary hover:bg-pro-elevated border border-pro-border transition-colors"
         >
-          API Docs
+          <BookOpen size={16} strokeWidth={1.75} />
+          <span className="hidden sm:inline">API Docs</span>
         </button>
-        {/* Mobile API Docs Button */}
-        <button 
-          onClick={onDocsClick}
-          className="sm:hidden p-2 text-warm-text-secondary hover:text-warm-accent hover:bg-warm-surface rounded-lg transition-colors mr-2 flex items-center justify-center"
-          aria-label="API Documentation"
-          title="API Documentation"
-        >
-          <BookOpen size={18} />
-        </button>
-        <div className="w-[6px] h-[6px] rounded-full bg-[#6DBE8C] shadow-[0_0_6px_#6DBE8C]" />
-        <span className="text-[12px] text-warm-text-muted font-medium">online</span>
+
+        <div className="hidden md:flex items-center gap-1.5 px-2 py-1 text-xs font-mono text-pro-text-secondary">
+          <span className="w-1.5 h-1.5 rounded-full bg-pro-ok" aria-hidden="true" />
+          <span>ready</span>
+        </div>
       </div>
     </header>
   );

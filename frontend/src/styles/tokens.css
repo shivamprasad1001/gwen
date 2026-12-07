@@ -1,0 +1,30 @@
+:root {
+  /* Warm Parchment Editorial Surfaces */
+  --bg-base:     #FFF8F5;
+  --bg-surface:  #FFF1EA;
+  --bg-elevated: #FFFFFF;
+
+  /* 1px Hairline Warm Borders */
+  --border-hairline: #D7C2B6;
+  --border-strong:   #857469;
+  --border-focus:    #874E1F;
+
+  /* Text */
+  --text-primary:   #211A16;
+  --text-secondary: #52443B;
+  --text-muted:     #857469;
+
+  /* Accents */
+  --accent-fill:     #874E1F;
+  --accent-copper:   #C17D4A;
+  --tertiary-teal:   #006674;
+
+  /* Semantic Status */
+  --status-ok:    #1B6E4A;
+  --status-error: #BA1A1A;
+
+  /* Radii & Motion */
+  --radius-control: 6px;
+  --radius-card:    8px;
+  --motion-fast:    120ms cubic-bezier(0.2, 0, 0, 1);
+}

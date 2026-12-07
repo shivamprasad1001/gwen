@@ -1,46 +1,31 @@
 import React from 'react';
-import QuickChips from '../UI/QuickChips';
-import gwenAvatarUrl from '../../assets/gwen-avatar.svg';
 
-const SUGGESTIONS = [
-  "Who is Shivam? 👤",
-  "What is TriviLabs? 🏢",
-  "His research goals 🧠",
-  "Current projects 💻",
-  "Tech stack ⚙️"
+const STARTER_PROMPTS = [
+  'Summarize Shivam’s AI engineering experience and availability',
+  'List his latest public GitHub repositories and stars',
+  'Explain OrchestratorFlow and its 88% benchmark result',
+  'What is his RL/MARL research focus and PhD target?',
 ];
 
 const WelcomeScreen = ({ onSendMessage }) => {
   return (
-    <div className="flex-1 flex flex-col items-center justify-start md:justify-center p-6 max-w-lg mx-auto md:transform md:-translate-y-12 py-10 md:py-6">
-      {/* Large Avatar using animated SVG */}
-      <div style={{
-        width: 80,
-        height: 80,
-        borderRadius: '50%',
-        overflow: 'hidden',
-        margin: '0 auto 24px',
-        border: '2px solid #E8D5BE',
-        boxShadow: '0 4px 24px rgba(193,125,74,0.15)'
-      }}>
-        <img
-          src={gwenAvatarUrl}
-          width="80"
-          height="80"
-          alt="Gwen"
-          style={{ display: 'block' }}
-        />
-      </div>
-
-      <h2 className="font-lora text-2xl font-medium text-warm-text-primary text-center mb-3">
-        Hey, I'm Gwen 👋
-      </h2>
-
-      <p className="font-sans text-[15px] text-warm-text-secondary text-center leading-relaxed mb-4">
-        Shivam's digital twin. Ask me about his research, projects, TriviLabs, or anything in between.
+    <div className="w-full max-w-[72ch] mx-auto pt-6 pb-4">
+      <p className="text-sm text-pro-text-secondary mb-3">
+        Ask about Shivam Prasad&apos;s engineering experience, public GitHub repos, or RL/MARL research.
       </p>
 
-      <QuickChips suggestions={SUGGESTIONS} onChipClick={onSendMessage} />
+      <div className="flex flex-wrap gap-2">
+        {STARTER_PROMPTS.map((prompt) => (
+          <button
+            key={prompt}
+            type="button"
+            onClick={() => onSendMessage?.(prompt)}
+            className="text-left px-3 py-1.5 rounded-md border border-pro-border bg-pro-surface hover:bg-pro-elevated hover:border-pro-border-strong active:bg-pro-base text-sm text-pro-text-secondary hover:text-pro-text-primary transition-colors"
+          >
+            {prompt}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };
