@@ -27,7 +27,6 @@ body {
   overflow: hidden;
 }
 
-/* Accessible 1px cobalt focus ring with offset */
 :focus-visible {
   outline: 1px solid var(--border-focus);
   outline-offset: 2px;
@@ -41,11 +40,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272A;
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3F3F46;
+  background: rgba(255, 255, 255, 0.24);
 }
 
 ::selection {

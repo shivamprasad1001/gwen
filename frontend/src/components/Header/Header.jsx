@@ -24,18 +24,13 @@ const Header = ({
         </button>
       )}
 
-      <div className="flex flex-col min-w-0">
-        <div className="flex items-center gap-2">
-          <h1 className="text-sm font-semibold text-pro-text-primary tracking-[-0.02em] leading-tight">
-            Gwen
-          </h1>
-          <span className="font-mono text-[11px] text-pro-text-muted">
-            / Shivam Prasad
-          </span>
-        </div>
-        <p className="text-xs text-pro-text-secondary truncate">
-          Knowledge base, public GitHub repos, and portfolio lookup
-        </p>
+      <div className="flex items-baseline gap-2 min-w-0">
+        <h1 className="text-md font-semibold text-pro-text-primary leading-tight">
+          Gwen
+        </h1>
+        <span className="font-mono text-xs text-pro-text-muted truncate">
+          Shivam Prasad · Knowledge Base &amp; GitHub
+        </span>
       </div>
 
       <div className="ml-auto flex items-center gap-2">
@@ -59,9 +54,9 @@ const Header = ({
           <span className="hidden sm:inline">API Docs</span>
         </button>
 
-        <div className="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-md border border-pro-border bg-pro-surface">
-          <span className="w-1.5 h-1.5 rounded-full bg-pro-ok" />
-          <span className="text-[11px] font-mono text-pro-text-secondary">ready</span>
+        <div className="hidden md:flex items-center gap-1.5 px-2 py-1 text-xs font-mono text-pro-text-secondary">
+          <span className="w-1.5 h-1.5 rounded-full bg-pro-ok" aria-hidden="true" />
+          <span>ready</span>
         </div>
       </div>
     </header>

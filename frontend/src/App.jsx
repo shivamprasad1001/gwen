@@ -43,7 +43,7 @@ function App() {
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [dossierOpen, setDossierOpen] = useState(true);
-  const [mobileTab, setMobileTab] = useState('chat'); // 'chat' | 'dossier'
+  const [mobileTab, setMobileTab] = useState('chat'); // 'chat' (default) | 'dossier'
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
 
   useEffect(() => {
@@ -93,32 +93,10 @@ function App() {
         onToggleDossier={() => setDossierOpen((prev) => !prev)}
       />
 
-      {/* Mobile (<1024px) Top Tab Switcher: Chat | GitHub & Projects */}
-      <div className="lg:hidden flex border-b border-pro-border bg-pro-surface px-4 py-1.5 gap-2">
-        {[
-          { id: 'chat', label: 'Chat' },
-          { id: 'dossier', label: 'GitHub & Projects' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setMobileTab(t.id)}
-            className={twMerge(
-              'px-3 py-1 rounded-md text-xs font-medium transition-colors',
-              mobileTab === t.id
-                ? 'bg-pro-accent text-white'
-                : 'text-pro-text-secondary hover:text-pro-text-primary'
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Left Dossier Rail (Desktop >= 1024px) */}
+        {/* Desktop Left Dossier Rail (>= 1024px) */}
         {dossierOpen && (
-          <div className="hidden lg:block w-72 flex-shrink-0 h-full">
+          <div className="hidden lg:block w-80 flex-shrink-0 h-full">
             <DossierPanel onAskAgent={handleSend} />
           </div>
         )}
@@ -160,6 +138,35 @@ function App() {
           />
         </main>
       </div>
+
+      {/* Mobile (<1024px) Bottom Tab Bar: Dossier | Chat (44px touch targets + safe-area) */}
+      <nav
+        aria-label="Mobile workspace view"
+        className="lg:hidden flex border-t border-pro-border bg-pro-surface pb-[env(safe-area-inset-bottom)]"
+      >
+        {[
+          { id: 'dossier', label: 'Dossier' },
+          { id: 'chat', label: 'Chat' },
+        ].map((t) => {
+          const active = mobileTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setMobileTab(t.id)}
+              aria-current={active ? 'page' : undefined}
+              className={twMerge(
+                'flex-1 min-h-[44px] text-sm font-medium border-t-2 transition-colors',
+                active
+                  ? 'border-pro-accent text-pro-text-primary bg-pro-elevated'
+                  : 'border-transparent text-pro-text-secondary hover:text-pro-text-primary'
+              )}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Sessions Drawer */}
       {historyOpen && (

@@ -1,28 +1,30 @@
 :root {
-  /* Surfaces (Dark only) */
+  /* 3-Step Neutral Surfaces (Dark only) */
   --bg-base:     #09090B;
   --bg-surface:  #111113;
   --bg-elevated: #18181B;
-  --bg-sidebar:  #09090B;
 
-  /* Borders */
-  --border-hairline: #27272A;
+  /* 1px Low-Opacity White Borders */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong:   rgba(255, 255, 255, 0.14);
   --border-focus:    #3B82F6;
 
-  /* Text */
+  /* Text (>= 4.5:1 on all 3 surfaces) */
   --text-primary:   #FAFAFA;
   --text-secondary: #A1A1AA;
-  --text-muted:     #71717A;
+  --text-muted:     #94949B;
 
   /* Single Accent (Cobalt) */
   --accent-fill: #3B82F6;
   --accent-text: #60A5FA;
 
-  /* Semantic */
+  /* Semantic Status (dots & text only, never fills) */
   --status-ok:    #22C55E;
+  --status-warn:  #F59E0B;
   --status-error: #EF4444;
 
-  /* Spacing & Radii (4/8px scale) */
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Radii & Motion */
+  --radius-control: 6px;
+  --radius-card:    8px;
+  --motion-fast:    150ms cubic-bezier(0.16, 1, 0.3, 1);
 }

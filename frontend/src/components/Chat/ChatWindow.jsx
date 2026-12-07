@@ -50,7 +50,7 @@ const ChatWindow = ({
       onScroll={handleScroll}
       className="flex-1 overflow-y-auto px-4 md:px-6 py-4"
     >
-      <div className="max-w-3xl mx-auto flex flex-col gap-4 min-h-full">
+      <div className="max-w-[72ch] mx-auto flex flex-col gap-6 min-h-full">
         {messages.length === 0 ? (
           <WelcomeScreen onSendMessage={onSendMessage} />
         ) : (
@@ -88,31 +88,31 @@ const ChatWindow = ({
 
             {showSkeleton && (
               <div
-                className="w-full max-w-2xl rounded-lg border border-pro-border bg-pro-surface px-4 py-3 space-y-2"
+                className="w-full max-w-[72ch] space-y-2 py-2"
                 aria-label="Loading response"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-pro-text-muted">
+                  <span className="font-mono text-xs uppercase tracking-wider text-pro-text-muted">
                     Gwen
                   </span>
                   {(isWakingUp || activeTool) && (
-                    <span className="font-mono text-[11px] text-pro-text-secondary">
+                    <span className="font-mono text-xs text-pro-text-secondary">
                       {isWakingUp ? 'Waking server...' : activeTool}
                     </span>
                   )}
                 </div>
-                <div className="h-3 w-3/4 rounded-sm bg-pro-elevated animate-pulse" />
-                <div className="h-3 w-1/2 rounded-sm bg-pro-elevated animate-pulse" />
+                <div className="h-3.5 w-3/4 rounded-md bg-pro-elevated animate-pulse" />
+                <div className="h-3.5 w-1/2 rounded-md bg-pro-elevated animate-pulse" />
               </div>
             )}
 
             {error && onRetry && !isLoading && (
-              <div className="flex items-center gap-3 self-start text-xs text-pro-error border border-pro-error/30 bg-pro-surface px-3 py-2 rounded-md">
+              <div className="flex items-center justify-between gap-3 text-sm text-pro-error border border-pro-border bg-pro-surface px-3 py-2 rounded-lg">
                 <span>{error}</span>
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="px-2 py-1 rounded-sm border border-pro-border bg-pro-elevated text-pro-text-primary hover:bg-zinc-700 transition-colors"
+                  className="px-3 py-1 rounded-md border border-pro-border bg-pro-elevated text-xs text-pro-text-primary hover:border-pro-border-strong transition-colors"
                 >
                   Retry
                 </button>

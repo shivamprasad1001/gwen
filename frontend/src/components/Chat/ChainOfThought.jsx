@@ -30,8 +30,7 @@ const getStepIcon = (step) => {
 
 const readSessionToggle = () => {
   try {
-    const val = sessionStorage.getItem(COT_PREF_KEY);
-    return val === 'true';
+    return sessionStorage.getItem(COT_PREF_KEY) === 'true';
   } catch {
     return false;
   }
@@ -40,12 +39,10 @@ const readSessionToggle = () => {
 const ChainOfThought = ({ steps = [], isStreaming = false, provider = '' }) => {
   const [expanded, setExpanded] = useState(readSessionToggle);
 
-  // Auto-collapse when streaming finishes unless user explicitly chose expanded for the session
   useEffect(() => {
     if (!isStreaming) {
       try {
-        const pref = sessionStorage.getItem(COT_PREF_KEY);
-        if (pref === null) {
+        if (sessionStorage.getItem(COT_PREF_KEY) === null) {
           setExpanded(false);
         }
       } catch {
@@ -68,23 +65,23 @@ const ChainOfThought = ({ steps = [], isStreaming = false, provider = '' }) => {
     });
   };
 
-  const totalMs = Math.round(
-    steps.reduce((acc, s) => acc + (typeof s.ms === 'number' ? s.ms : 0), 0)
-  );
-  const summaryParts = [`${steps.length} step${steps.length === 1 ? '' : 's'}`];
-  if (totalMs > 0) summaryParts.push(`${totalMs}ms`);
-  if (provider) summaryParts.push(provider);
+  const totalMs = steps.reduce((acc, s) => acc + (typeof s.ms === 'number' ? s.ms : 0), 0);
+  const timeLabel = totalMs >= 1000 ? `${(totalMs / 1000).toFixed(1)}s` : `${Math.round(totalMs)}ms`;
+  const retrieveStep = steps.find((s) => s.stage === 'retrieve');
+  const summaryLabel = retrieveStep
+    ? `${retrieveStep.label}${totalMs > 0 ? `, ${timeLabel}` : ''}${provider ? ` · ${provider}` : ''}`
+    : `${steps.length} step${steps.length === 1 ? '' : 's'}${totalMs > 0 ? `, ${timeLabel}` : ''}`;
 
   return (
-    <div className="mb-3 rounded-md border border-pro-border bg-pro-base overflow-hidden">
+    <div className="mb-3 rounded-lg border border-pro-border bg-pro-surface overflow-hidden">
       <button
         type="button"
         onClick={handleToggle}
         aria-expanded={expanded}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs text-pro-text-secondary hover:bg-pro-elevated transition-colors"
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs text-pro-text-secondary hover:bg-pro-elevated active:bg-pro-base transition-colors"
       >
         <span className="font-mono truncate">
-          {isStreaming ? 'Processing…' : summaryParts.join(' · ')}
+          {isStreaming ? 'Running retrieval and tools...' : summaryLabel}
         </span>
         {expanded ? (
           <ChevronDown size={16} strokeWidth={1.75} className="text-pro-text-secondary flex-shrink-0" />
@@ -104,22 +101,20 @@ const ChainOfThought = ({ steps = [], isStreaming = false, provider = '' }) => {
             {steps.map((step, i) => (
               <div
                 key={`${step.stage}-${step.tool || ''}-${i}`}
-                className="flex items-start gap-2 text-xs text-pro-text-secondary animate-step-in"
+                className="flex items-start gap-2 text-xs text-pro-text-secondary"
               >
                 <div className="mt-0.5">{getStepIcon(step)}</div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-pro-text-primary truncate">
+                    <span className="font-mono text-pro-text-primary truncate">
                       {step.label}
                     </span>
-                    {typeof step.ms === 'number' && (
-                      <span className="font-mono text-[11px] tabular-nums text-pro-text-muted flex-shrink-0">
-                        {step.ms}ms
-                      </span>
-                    )}
+                    <span className="font-mono text-xs tabular-nums text-pro-text-muted flex-shrink-0">
+                      {step.status === 'running' ? 'running' : typeof step.ms === 'number' ? `${step.ms}ms` : 'done'}
+                    </span>
                   </div>
                   {step.detail && (
-                    <p className="font-mono text-[11px] text-pro-text-muted truncate mt-0.5">
+                    <p className="font-mono text-xs text-pro-text-muted truncate mt-0.5">
                       {step.detail}
                     </p>
                   )}
