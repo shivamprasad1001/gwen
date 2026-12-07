@@ -33,6 +33,7 @@ function App() {
     sendFeedback,
     isLoading,
     isWakingUp,
+    activeTool,
     error,
     suggestions,
     suggestionsVisible,
@@ -157,6 +158,7 @@ function App() {
           messages={currentSession?.messages || []} 
           isLoading={isLoading} 
           isWakingUp={isWakingUp}
+          activeTool={activeTool}
           error={error}
           onSendMessage={handleSend}
           onRegenerate={regenerateLast}

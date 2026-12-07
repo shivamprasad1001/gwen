@@ -10,6 +10,7 @@ export const useChat = (
 ) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isWakingUp, setIsWakingUp] = useState(false);
+  const [activeTool, setActiveTool] = useState('');
   const [error, setError] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
   const [suggestionsVisible, setSuggestionsVisible] = useState(false);
@@ -58,6 +59,7 @@ export const useChat = (
 
       setIsLoading(true);
       setIsWakingUp(false);
+      setActiveTool('');
       setError(null);
 
       // Insert placeholder streaming assistant message
@@ -95,7 +97,19 @@ export const useChat = (
               if (meta.message_id) serverMsgId = meta.message_id;
               if (meta.provider) metaProvider = meta.provider;
             },
+            onTool: (toolEvent) => {
+              const labels = {
+                list_github_repos: 'Checking GitHub repos...',
+                get_project: 'Inspecting project & GitHub...',
+                read_portfolio_page: 'Reading portfolio...',
+                search_knowledge: 'Searching knowledge base...',
+                get_resume_link: 'Fetching resume links...',
+                schedule_contact: 'Fetching contact info...',
+              };
+              setActiveTool(labels[toolEvent?.tool] || 'Using tool...');
+            },
             onDelta: (delta) => {
+              setActiveTool('');
               streamedText += delta;
               updateSessionMessages(targetId, (prev) =>
                 prev.map((m) =>
@@ -156,6 +170,7 @@ export const useChat = (
         abortControllerRef.current = null;
         setIsLoading(false);
         setIsWakingUp(false);
+        setActiveTool('');
       }
     },
     [updateSessionMessages, fetchSuggestions]
@@ -291,6 +306,7 @@ export const useChat = (
     sendFeedback,
     isLoading,
     isWakingUp,
+    activeTool,
     error,
     suggestions,
     suggestionsVisible,

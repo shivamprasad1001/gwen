@@ -7,6 +7,7 @@ const ChatWindow = ({
   messages,
   isLoading,
   isWakingUp = false,
+  activeTool = '',
   error = null,
   onSendMessage,
   onRegenerate,
@@ -78,7 +79,7 @@ const ChatWindow = ({
               );
             })}
 
-            {showTyping && <TypingIndicator isWakingUp={isWakingUp} />}
+            {showTyping && <TypingIndicator isWakingUp={isWakingUp} activeTool={activeTool} />}
 
             {error && onRetry && !isLoading && (
               <div className="flex items-center gap-2 self-start ml-[38px] text-xs text-red-600">

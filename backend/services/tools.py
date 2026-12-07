@@ -6,6 +6,11 @@ from google.genai import types
 
 from backend.services.bm25 import get_bm25_index
 from backend.services.embedding import generate_embedding
+from backend.services.live_sources import (
+    fetch_github_repo_detail,
+    fetch_github_repos,
+    fetch_verified_page,
+)
 from backend.services.retriever import hybrid_search
 
 logger = logging.getLogger(__name__)
@@ -37,7 +42,7 @@ async def tool_search_knowledge(query: str) -> Dict[str, Any]:
 
 
 async def tool_get_project(name: str) -> Dict[str, Any]:
-    """Look up details about one of Shivam's projects by name."""
+    """Look up details about one of Shivam's projects from both local docs and live GitHub."""
     idx = get_bm25_index()
     matches = [
         c for c in idx.chunks
@@ -46,18 +51,39 @@ async def tool_get_project(name: str) -> Dict[str, Any]:
     ]
     if not matches:
         matches = idx.search(f"project {name}", top_k=2)
-    if not matches:
-        return {"found": False, "message": f"No project named '{name}' found in knowledge base."}
+
+    local_info = [
+        {
+            "section": m.get("section") or m.get("metadata", {}).get("section", ""),
+            "text": m.get("text", "")[:1200],
+        }
+        for m in matches[:2]
+    ]
+
+    # Also check live GitHub repo if available
+    slug_candidate = name.strip().lower().replace(" ", "-")
+    github_info = await fetch_github_repo_detail(slug_candidate)
+    if not github_info.get("found") and " " not in name.strip():
+        github_info = {"found": False}
+
+    if not local_info and not github_info.get("found"):
+        return {"found": False, "message": f"No project named '{name}' found."}
+
     return {
         "found": True,
-        "project": [
-            {
-                "section": m.get("section") or m.get("metadata", {}).get("section", ""),
-                "text": m.get("text", "")[:1200],
-            }
-            for m in matches[:2]
-        ],
+        "local_knowledge": local_info,
+        "github_live": github_info if github_info.get("found") else None,
     }
+
+
+async def tool_list_github_repos(limit: int = 12, sort: str = "updated") -> Dict[str, Any]:
+    """List Shivam's public GitHub repositories in real time."""
+    return await fetch_github_repos(limit=limit, sort=sort)
+
+
+async def tool_read_portfolio_page(target: str = "portfolio") -> Dict[str, Any]:
+    """Read live content from Shivam's portfolio, blog, TriviLabs, or GitHub profile."""
+    return await fetch_verified_page(target)
 
 
 async def tool_get_resume_link() -> Dict[str, Any]:
@@ -88,6 +114,13 @@ async def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             result = await tool_search_knowledge(str(args.get("query", "")))
         elif name == "get_project":
             result = await tool_get_project(str(args.get("name", "")))
+        elif name == "list_github_repos":
+            result = await tool_list_github_repos(
+                limit=int(args.get("limit", 12)),
+                sort=str(args.get("sort", "updated")),
+            )
+        elif name == "read_portfolio_page":
+            result = await tool_read_portfolio_page(str(args.get("target", "portfolio")))
         elif name == "get_resume_link":
             result = await tool_get_resume_link()
         elif name == "schedule_contact":
@@ -110,7 +143,7 @@ def get_gemini_tools() -> List[types.Tool]:
             function_declarations=[
                 types.FunctionDeclaration(
                     name="search_knowledge",
-                    description="Search Shivam's personal knowledge base for facts, experience, skills, or research.",
+                    description="Search Shivam's curated personal knowledge base for facts, experience, skills, or research.",
                     parameters=types.Schema(
                         type=types.Type.OBJECT,
                         properties={
@@ -124,33 +157,58 @@ def get_gemini_tools() -> List[types.Tool]:
                 ),
                 types.FunctionDeclaration(
                     name="get_project",
-                    description="Get detailed information about a specific project built by Shivam.",
+                    description="Get detailed info about a specific project built by Shivam from local docs and live GitHub repo/README.",
                     parameters=types.Schema(
                         type=types.Type.OBJECT,
                         properties={
                             "name": types.Schema(
                                 type=types.Type.STRING,
-                                description="Project name, e.g. OrchestratorFlow, Gwen, PaperMind AI, MoodifyAI.",
+                                description="Project or GitHub repo name, e.g. OrchestratorFlow, Gwen, papermind-ai, MoodifyAI.",
                             )
                         },
                         required=["name"],
                     ),
                 ),
                 types.FunctionDeclaration(
-                    name="get_resume_link",
-                    description="Get Shivam's resume PDF link, portfolio URL, and GitHub profile.",
+                    name="list_github_repos",
+                    description="Fetch Shivam's live public GitHub repositories with stars, languages, descriptions, and recent updates.",
                     parameters=types.Schema(
                         type=types.Type.OBJECT,
-                        properties={},
+                        properties={
+                            "limit": types.Schema(
+                                type=types.Type.INTEGER,
+                                description="Number of repositories to fetch (1-30, default 12).",
+                            ),
+                            "sort": types.Schema(
+                                type=types.Type.STRING,
+                                description="Sort order: updated, created, pushed, or full_name.",
+                            ),
+                        },
                     ),
+                ),
+                types.FunctionDeclaration(
+                    name="read_portfolio_page",
+                    description="Read live content from Shivam's verified pages: 'portfolio', 'blog', 'trivilabs', 'github', or a verified URL.",
+                    parameters=types.Schema(
+                        type=types.Type.OBJECT,
+                        properties={
+                            "target": types.Schema(
+                                type=types.Type.STRING,
+                                description="Target page: 'portfolio', 'blog', 'trivilabs', 'github', or verified URL.",
+                            )
+                        },
+                        required=["target"],
+                    ),
+                ),
+                types.FunctionDeclaration(
+                    name="get_resume_link",
+                    description="Get Shivam's resume PDF link, portfolio URL, and GitHub profile.",
+                    parameters=types.Schema(type=types.Type.OBJECT, properties={}),
                 ),
                 types.FunctionDeclaration(
                     name="schedule_contact",
                     description="Get verified contact links and availability for hiring or contacting Shivam.",
-                    parameters=types.Schema(
-                        type=types.Type.OBJECT,
-                        properties={},
-                    ),
+                    parameters=types.Schema(type=types.Type.OBJECT, properties={}),
                 ),
             ]
         )
@@ -164,12 +222,10 @@ def get_openai_tools() -> List[Dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "search_knowledge",
-                "description": "Search Shivam's personal knowledge base for facts, experience, skills, or research.",
+                "description": "Search Shivam's curated personal knowledge base for facts, experience, skills, or research.",
                 "parameters": {
                     "type": "object",
-                    "properties": {
-                        "query": {"type": "string", "description": "Search query."}
-                    },
+                    "properties": {"query": {"type": "string", "description": "Search query."}},
                     "required": ["query"],
                 },
             },
@@ -178,13 +234,37 @@ def get_openai_tools() -> List[Dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "get_project",
-                "description": "Get detailed information about a specific project built by Shivam.",
+                "description": "Get detailed info about a specific project from local docs and live GitHub.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string", "description": "Project or repo name."}},
+                    "required": ["name"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "list_github_repos",
+                "description": "Fetch Shivam's live public GitHub repositories.",
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "name": {"type": "string", "description": "Project name."}
+                        "limit": {"type": "integer", "description": "Max repos (1-30)."},
+                        "sort": {"type": "string", "description": "updated | created | pushed | full_name"},
                     },
-                    "required": ["name"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "read_portfolio_page",
+                "description": "Read live content from Shivam's portfolio, blog, trivilabs, or github.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"target": {"type": "string", "description": "portfolio | blog | trivilabs | github | URL"}},
+                    "required": ["target"],
                 },
             },
         },

@@ -1,6 +1,6 @@
 import React from 'react';
 
-const TypingIndicator = ({ isWakingUp = false }) => {
+const TypingIndicator = ({ isWakingUp = false, activeTool = '' }) => {
   return (
     <div className="flex gap-2.5 items-start self-start max-w-[85%] animate-in fade-in slide-in-from-bottom-2">
       {/* Bot Avatar */}
@@ -15,9 +15,9 @@ const TypingIndicator = ({ isWakingUp = false }) => {
           <div className="w-[7px] h-[7px] rounded-full bg-pro-text-muted animate-typing-bounce [animation-delay:0.2s]" />
           <div className="w-[7px] h-[7px] rounded-full bg-pro-text-muted animate-typing-bounce [animation-delay:0.4s]" />
         </div>
-        {isWakingUp && (
+        {(isWakingUp || activeTool) && (
           <span className="text-xs text-pro-text-muted">
-            Waking up server...
+            {isWakingUp ? 'Waking up server...' : activeTool}
           </span>
         )}
       </div>

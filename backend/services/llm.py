@@ -402,6 +402,7 @@ async def stream_reply(
                             break
                         name = fc.name
                         args = dict(fc.args or {})
+                        yield {"type": "tool", "tool": name, "args": args}
                         result = await execute_tool(name, args)
                         tool_steps.append({"tool": name, "args": args})
                         fn_parts.append(types.Part.from_function_response(name=name, response=result))

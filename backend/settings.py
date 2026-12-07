@@ -32,7 +32,15 @@ class Settings(BaseSettings):
     # Circuit Breaker & Agent
     CIRCUIT_BREAKER_THRESHOLD: int = 3
     CIRCUIT_BREAKER_COOLDOWN_SECONDS: float = 60.0
-    MAX_TOOL_CALLS: int = 3
+    MAX_TOOL_CALLS: int = 5
+
+    # Live Digital Twin Sources (GitHub & Portfolio)
+    GITHUB_USERNAME: str = "shivamprasad1001"
+    GITHUB_TOKEN: str = ""
+    PORTFOLIO_URL: str = "https://shivamprasad1001.in"
+    AGENCY_URL: str = "https://trivilabs.in"
+    LIVE_TOOL_CACHE_TTL_SECONDS: int = 300
+    LIVE_TOOL_TIMEOUT_SECONDS: float = 8.0
 
     # Conversation Memory
     MEMORY_SUMMARIZE_THRESHOLD: int = 10
