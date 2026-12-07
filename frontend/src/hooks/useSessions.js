@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
+import {
+  fetchSessions,
+  deleteSessionRemote,
+  clearSessionsRemote,
+} from '../api/client';
 
 const STORAGE_KEY = 'gwen_sessions';
 
@@ -22,6 +27,36 @@ export const useSessions = () => {
       // Ignore storage quota errors
     }
   }, [sessions]);
+
+  // Hydrate server-side MongoDB sessions on mount
+  useEffect(() => {
+    let active = true;
+    fetchSessions()
+      .then((remoteSessions) => {
+        if (!active || !Array.isArray(remoteSessions) || remoteSessions.length === 0) {
+          return;
+        }
+        setSessions((local) => {
+          const map = new Map();
+          for (const s of local) map.set(s.id, s);
+          for (const rs of remoteSessions) {
+            const existing = map.get(rs.id);
+            if (!existing || (rs.messages?.length || 0) >= (existing.messages?.length || 0)) {
+              map.set(rs.id, rs);
+            }
+          }
+          return Array.from(map.values()).sort(
+            (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          );
+        });
+      })
+      .catch(() => {
+        // Offline or backend unavailable; localStorage remains active
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const currentSession = sessions.find((s) => s.id === currentSessionId) || null;
 
@@ -65,13 +100,11 @@ export const useSessions = () => {
     );
   }, []);
 
-  const deleteSession = useCallback(
-    (id) => {
-      setSessions((prev) => prev.filter((s) => s.id !== id));
-      setCurrentSessionId((prevId) => (prevId === id ? null : prevId));
-    },
-    []
-  );
+  const deleteSession = useCallback((id) => {
+    setSessions((prev) => prev.filter((s) => s.id !== id));
+    setCurrentSessionId((prevId) => (prevId === id ? null : prevId));
+    deleteSessionRemote(id).catch(() => {});
+  }, []);
 
   const clearCurrentSession = useCallback(() => {
     setCurrentSessionId(null);
@@ -80,6 +113,7 @@ export const useSessions = () => {
   const clearAllSessions = useCallback(() => {
     setSessions([]);
     setCurrentSessionId(null);
+    clearSessionsRemote().catch(() => {});
   }, []);
 
   const getGroupedSessions = useCallback(() => {

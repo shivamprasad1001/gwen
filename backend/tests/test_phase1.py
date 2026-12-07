@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from backend.main import app
 from backend.models import ChatRequest
 from backend.services.clients import reset_clients
+from backend.services.llm import LLMResult
 from backend.services.retriever import pinecone_search
 from backend.settings import Settings, validate_settings
 
@@ -96,7 +97,7 @@ def test_chat_endpoint_works_without_api_key_and_rejects_oversized_payload():
     with (
         patch("backend.routes.chat.generate_embedding", new=AsyncMock(return_value=[0.1] * 768)),
         patch("backend.routes.chat.hybrid_search", new=AsyncMock(return_value=[])),
-        patch("backend.routes.chat.ask_gemini", new=AsyncMock(return_value="Hi! I am Gwen.")),
+        patch("backend.routes.chat.generate_reply", new=AsyncMock(return_value=LLMResult(text="Hi! I am Gwen.", provider="gemini", model="gemini-2.5-flash"))),
         patch("backend.routes.chat.log_session", new=AsyncMock()),
     ):
         resp = client.post("/api/chat", json={"message": "Hello", "history": []})

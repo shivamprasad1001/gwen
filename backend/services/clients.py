@@ -73,6 +73,11 @@ def get_chat_sessions_collection():
     return db["chat_sessions"] if db is not None else None
 
 
+def get_feedback_collection():
+    db = get_mongo_db()
+    return db["feedback"] if db is not None else None
+
+
 def get_pinecone_index():
     """Lazily initialize and return the Pinecone Index handle."""
     global _pinecone_client, _pinecone_index

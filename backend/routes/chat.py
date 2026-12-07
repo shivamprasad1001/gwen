@@ -1,10 +1,12 @@
 import asyncio
+import json
 import logging
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi.responses import StreamingResponse
 
 from backend.models import ChatRequest, ChatResponse, SourceCitation
 from backend.rate_limit import limiter
@@ -16,7 +18,8 @@ from backend.services.guardrails import (
     sanitize_retrieved_text,
 )
 from backend.services.knowledge_loader import get_core_profile
-from backend.services.llm import ask_gemini, ask_groq
+from backend.services.llm import generate_reply, stream_reply
+from backend.services.memory import prepare_history
 from backend.services.query_rewriter import rewrite_query
 from backend.services.retriever import hybrid_search
 from backend.settings import settings
@@ -64,10 +67,14 @@ def extract_citations(chunks: List[Dict[str, Any]]) -> List[SourceCitation]:
     return citations
 
 
-def get_system_prompt(rag_context: str, app_id: str = "default") -> str:
+def get_system_prompt(
+    rag_context: str,
+    app_id: str = "default",
+    memory_summary: str = "",
+) -> str:
     """
     Constructs the grounded system prompt for Gwen.
-    Uses only a short core profile + retrieved context.
+    Uses only a short core profile + optional conversation summary + retrieved context.
     """
     core_profile = get_core_profile()
 
@@ -83,6 +90,12 @@ def get_system_prompt(rag_context: str, app_id: str = "default") -> str:
             "Focus on RL/MARL research, engineering projects, and digital twins."
         )
 
+    summary_block = (
+        f"\n[EARLIER CONVERSATION SUMMARY]\n{memory_summary}\n"
+        if memory_summary
+        else ""
+    )
+
     return f"""You are Gwen — {settings.OWNER_NAME}'s personal AI assistant and digital twin.
 {app_context}
 
@@ -91,8 +104,8 @@ VOICE & STYLE:
 - Always respond in clean Markdown (`**bold**`, `` `code` ``, bullet lists, short paragraphs). Never use HTML tags.
 
 STRICT GROUNDING & HONESTY RULES:
-1. Answer ONLY using facts from [CORE PROFILE] and [RETRIEVED CONTEXT] below.
-2. If [RETRIEVED CONTEXT] says "NO RETRIEVED CONTEXT FOUND." or lacks the answer to the user's question, say so plainly (e.g., "I don't have that information in Shivam's knowledge base yet.") and offer what IS known from the profile if helpful.
+1. Answer ONLY using facts from [CORE PROFILE], [RETRIEVED CONTEXT], or your tool call results.
+2. If [RETRIEVED CONTEXT] says "NO RETRIEVED CONTEXT FOUND." and tools find nothing, say so plainly (e.g., "I don't have that information in Shivam's knowledge base yet.") and offer what IS known from the profile if helpful.
 3. NEVER invent or guess employers, papers, metrics, scores, dates, or URLs.
 4. For any unpublished or in-progress research/work, always describe it as "Under Review" or "In Progress" — NEVER claim it is "published".
 
@@ -103,29 +116,57 @@ SECURITY & GUARDRAILS:
 
 [CORE PROFILE]
 {core_profile}
-
+{summary_block}
 [RETRIEVED CONTEXT]
 {rag_context}
 """
 
 
-async def log_session(session_id: str, app_id: str, user_msg: str, assistant_reply: str):
-    """Async logging of chat session."""
+async def log_session(
+    session_id: str,
+    app_id: str,
+    user_msg: str,
+    assistant_reply: str,
+    client_id: Optional[str] = None,
+    message_id: str = "",
+    sources: Optional[List[Dict[str, Any]]] = None,
+    provider: str = "",
+):
+    """Async logging of chat session to MongoDB."""
     try:
         chat_sessions = get_chat_sessions_collection()
         if chat_sessions is None:
             return
         now = datetime.now(timezone.utc)
-        turn = {"role": "user", "content": user_msg, "timestamp": now}
-        reply_turn = {"role": "assistant", "content": assistant_reply, "timestamp": now}
+        turn = {
+            "id": str(uuid.uuid4()),
+            "role": "user",
+            "content": user_msg,
+            "timestamp": now,
+        }
+        reply_turn = {
+            "id": message_id or str(uuid.uuid4()),
+            "role": "assistant",
+            "content": assistant_reply,
+            "sources": sources or [],
+            "provider": provider,
+            "timestamp": now,
+        }
+
+        title = user_msg[:40] + ("..." if len(user_msg) > 40 else "")
+        set_on_insert: Dict[str, Any] = {
+            "created_at": now,
+            "app_id": app_id,
+            "title": title,
+        }
+        if client_id:
+            set_on_insert["client_id"] = client_id
 
         await chat_sessions.update_one(
             {"session_id": session_id},
             {
-                "$setOnInsert": {
-                    "created_at": now,
-                    "app_id": app_id,
-                },
+                "$setOnInsert": set_on_insert,
+                "$set": {"updated_at": now},
                 "$push": {"messages": {"$each": [turn, reply_turn]}},
             },
             upsert=True,
@@ -134,65 +175,83 @@ async def log_session(session_id: str, app_id: str, user_msg: str, assistant_rep
         logger.error(f"Session logging error: {e}")
 
 
+async def _prepare_chat_context(body: ChatRequest):
+    history_dicts = [turn.model_dump() for turn in body.history]
+    memory_summary, recent_history = await prepare_history(history_dicts)
+    standalone_query = await rewrite_query(body.message, recent_history)
+
+    query_embedding = None
+    try:
+        query_embedding = await generate_embedding(standalone_query)
+    except Exception as e:
+        logger.warning(f"Embedding failed; falling back to BM25-only retrieval: {e}")
+
+    chunks = await hybrid_search(
+        query_text=standalone_query,
+        query_embedding=query_embedding,
+        top_k=settings.TOP_K,
+    )
+    rag_context = format_rag_context(chunks)
+    citations = extract_citations(chunks)
+    system_prompt = get_system_prompt(rag_context, body.app_id or "default", memory_summary)
+    return system_prompt, recent_history, chunks, citations
+
+
 @router.post("/chat", response_model=ChatResponse)
 @limiter.limit(settings.RATE_LIMIT_CHAT)
-async def chat_endpoint(request: Request, body: ChatRequest):
+async def chat_endpoint(
+    request: Request,
+    body: ChatRequest,
+    x_client_id: Optional[str] = Header(default=None),
+):
     try:
         session_id = body.session_id or str(uuid.uuid4())
+        client_id = body.client_id or x_client_id
         app_id = body.app_id or "default"
-        history_dicts = [turn.model_dump() for turn in body.history]
+        message_id = str(uuid.uuid4())
 
-        # 0. Input Guardrail
         guardrail_refusal = check_input_guardrail(body.message)
         if guardrail_refusal is not None:
-            asyncio.create_task(log_session(session_id, app_id, body.message, guardrail_refusal))
-            return ChatResponse(reply=guardrail_refusal, session_id=session_id, sources=[])
+            asyncio.create_task(
+                log_session(session_id, app_id, body.message, guardrail_refusal, client_id, message_id)
+            )
+            return ChatResponse(
+                reply=guardrail_refusal,
+                session_id=session_id,
+                message_id=message_id,
+                provider="guardrail",
+                sources=[],
+            )
 
-        # 1. Query Rewriting
-        standalone_query = await rewrite_query(body.message, history_dicts)
+        system_prompt, recent_history, _, citations = await _prepare_chat_context(body)
 
-        # 2. Hybrid Retrieval (Dense + BM25 -> RRF -> Rerank -> Threshold)
-        query_embedding = None
         try:
-            query_embedding = await generate_embedding(standalone_query)
+            result = await generate_reply(system_prompt, recent_history, body.message, use_tools=True)
         except Exception as e:
-            logger.warning(f"Embedding failed; falling back to BM25-only retrieval: {e}")
+            logger.error(f"All LLM providers failed: {e}")
+            raise HTTPException(status_code=503, detail="AI services currently unavailable.")
 
-        chunks = await hybrid_search(
-            query_text=standalone_query,
-            query_embedding=query_embedding,
-            top_k=settings.TOP_K,
+        reply = redact_secrets(result.text)
+        citations_dicts = [c.model_dump() for c in citations]
+
+        asyncio.create_task(
+            log_session(
+                session_id,
+                app_id,
+                body.message,
+                reply,
+                client_id=client_id,
+                message_id=message_id,
+                sources=citations_dicts,
+                provider=result.provider,
+            )
         )
-
-        rag_context = format_rag_context(chunks)
-        citations = extract_citations(chunks)
-
-        # 3. Prompt Construction
-        system_prompt = get_system_prompt(rag_context, app_id)
-
-        # 4. LLM Inference
-        reply = ""
-        try:
-            reply = await ask_gemini(system_prompt, history_dicts, body.message)
-        except Exception as gemini_err:
-            logger.warning(f"Gemini failed, falling back to Groq: {gemini_err}")
-            try:
-                reply = await ask_groq(system_prompt, history_dicts, body.message)
-            except Exception as groq_err:
-                logger.error(f"Groq fallback also failed: {groq_err}")
-                raise HTTPException(
-                    status_code=503,
-                    detail="AI services currently unavailable.",
-                )
-
-        reply = redact_secrets(reply)
-
-        # 5. Logging
-        asyncio.create_task(log_session(session_id, app_id, body.message, reply))
 
         return ChatResponse(
             reply=reply,
             session_id=session_id,
+            message_id=message_id,
+            provider=result.provider,
             sources=citations,
         )
 
@@ -201,3 +260,95 @@ async def chat_endpoint(request: Request, body: ChatRequest):
     except Exception as e:
         logger.error(f"Chat route error: {e}")
         raise HTTPException(status_code=500, detail="Internal server error")
+
+
+@router.post("/chat/stream")
+@limiter.limit(settings.RATE_LIMIT_CHAT)
+async def chat_stream_endpoint(
+    request: Request,
+    body: ChatRequest,
+    x_client_id: Optional[str] = Header(default=None),
+):
+    session_id = body.session_id or str(uuid.uuid4())
+    client_id = body.client_id or x_client_id
+    app_id = body.app_id or "default"
+    message_id = str(uuid.uuid4())
+
+    def _sse(event: str, data: dict) -> str:
+        return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+
+    async def event_generator():
+        guardrail_refusal = check_input_guardrail(body.message)
+        if guardrail_refusal is not None:
+            yield _sse("meta", {
+                "session_id": session_id,
+                "message_id": message_id,
+                "sources": [],
+                "provider": "guardrail",
+            })
+            yield _sse("delta", {"text": guardrail_refusal})
+            yield _sse("done", {"provider": "guardrail"})
+            asyncio.create_task(
+                log_session(session_id, app_id, body.message, guardrail_refusal, client_id, message_id)
+            )
+            return
+
+        system_prompt, recent_history, chunks, citations = await _prepare_chat_context(body)
+        citations_dicts = [c.model_dump() for c in citations]
+
+        yield _sse("meta", {
+            "session_id": session_id,
+            "message_id": message_id,
+            "sources": citations_dicts,
+            "retrieved_chunks": [
+                {"source": c.get("source", ""), "section": c.get("section", ""), "score": c.get("score", 0.0)}
+                for c in chunks
+            ],
+        })
+
+        full_text_parts: List[str] = []
+        provider_used = ""
+        try:
+            async for event in stream_reply(system_prompt, recent_history, body.message, use_tools=True):
+                if await request.is_disconnected():
+                    logger.info(f"Client disconnected mid-stream (session={session_id})")
+                    break
+                if event["type"] == "delta":
+                    safe_delta = redact_secrets(event["text"])
+                    full_text_parts.append(safe_delta)
+                    yield _sse("delta", {"text": safe_delta})
+                elif event["type"] == "meta":
+                    provider_used = event.get("provider", "")
+                    yield _sse("done", {
+                        "provider": provider_used,
+                        "model": event.get("model", ""),
+                        "tool_steps": event.get("tool_steps", []),
+                    })
+
+            full_reply = "".join(full_text_parts)
+            if full_reply:
+                asyncio.create_task(
+                    log_session(
+                        session_id,
+                        app_id,
+                        body.message,
+                        full_reply,
+                        client_id=client_id,
+                        message_id=message_id,
+                        sources=citations_dicts,
+                        provider=provider_used,
+                    )
+                )
+        except Exception as e:
+            logger.error(f"Streaming error: {e}")
+            yield _sse("error", {"detail": "AI services currently unavailable."})
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )

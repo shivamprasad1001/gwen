@@ -10,7 +10,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from backend.rate_limit import limiter
-from backend.routes import admin, chat, health, suggestions
+from backend.routes import admin, chat, feedback, health, sessions, suggestions
 from backend.services.knowledge_loader import build_knowledge_context
 from backend.settings import settings, validate_settings
 
@@ -109,12 +109,14 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "X-Admin-Token"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Admin-Token", "X-Client-Id"],
 )
 
 # Register Routers
 app.include_router(chat.router, prefix="/api")
+app.include_router(sessions.router, prefix="/api")
+app.include_router(feedback.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 app.include_router(health.router, prefix="/api")
 app.include_router(suggestions.router, prefix="/api")

@@ -24,9 +24,22 @@ function App() {
   } = useSessions();
 
   // Chat State
-  const { sendMessage, isLoading, isWakingUp, error, suggestions, suggestionsVisible, setSuggestionsVisible } = useChat(
-    currentSessionId, 
-    currentSession?.messages, 
+  const {
+    sendMessage,
+    stopStreaming,
+    retryLast,
+    regenerateLast,
+    editLastUserMessage,
+    sendFeedback,
+    isLoading,
+    isWakingUp,
+    error,
+    suggestions,
+    suggestionsVisible,
+    setSuggestionsVisible,
+  } = useChat(
+    currentSessionId,
+    currentSession?.messages,
     updateSessionMessages
   );
 
@@ -144,12 +157,18 @@ function App() {
           messages={currentSession?.messages || []} 
           isLoading={isLoading} 
           isWakingUp={isWakingUp}
+          error={error}
           onSendMessage={handleSend}
+          onRegenerate={regenerateLast}
+          onRetry={retryLast}
+          onEditLastUser={editLastUserMessage}
+          onFeedback={sendFeedback}
         />
 
         {/* Sticky Input Bar */}
         <InputBar 
           onSend={handleSend} 
+          onStop={stopStreaming}
           isLoading={isLoading} 
           suggestions={suggestions}
           suggestionsVisible={suggestionsVisible}

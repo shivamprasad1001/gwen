@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from backend.main import app
 from backend.routes.chat import get_system_prompt
+from backend.services.llm import LLMResult
 from backend.services.chunker import chunk_markdown, deduplicate_chunks
 from backend.services.guardrails import (
     check_input_guardrail,
@@ -105,7 +106,7 @@ def test_chat_returns_citations():
         patch("backend.routes.chat.rewrite_query", new=AsyncMock(return_value="OrchestratorFlow")),
         patch("backend.routes.chat.generate_embedding", new=AsyncMock(return_value=[0.1] * 768)),
         patch("backend.routes.chat.hybrid_search", new=AsyncMock(return_value=mock_chunks)),
-        patch("backend.routes.chat.ask_gemini", new=AsyncMock(return_value="OrchestratorFlow achieved 88%.")),
+        patch("backend.routes.chat.generate_reply", new=AsyncMock(return_value=LLMResult(text="OrchestratorFlow achieved 88%.", provider="gemini", model="gemini-2.5-flash"))),
         patch("backend.routes.chat.log_session", new=AsyncMock()),
     ):
         resp = client.post("/api/chat", json={"message": "Tell me about OrchestratorFlow", "history": []})

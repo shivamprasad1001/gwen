@@ -23,8 +23,20 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    OLLAMA_ENABLED: bool = False
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "llama3.2"
     EMBED_MODEL: str = "gemini-embedding-001"
     EMBED_DIM: int = 768
+
+    # Circuit Breaker & Agent
+    CIRCUIT_BREAKER_THRESHOLD: int = 3
+    CIRCUIT_BREAKER_COOLDOWN_SECONDS: float = 60.0
+    MAX_TOOL_CALLS: int = 3
+
+    # Conversation Memory
+    MEMORY_SUMMARIZE_THRESHOLD: int = 10
+    MEMORY_MAX_RECENT_TURNS: int = 8
 
     # Timeouts (seconds)
     LLM_TIMEOUT_SECONDS: float = 30.0

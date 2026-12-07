@@ -9,20 +9,31 @@ vi.mock('../../api/client', () => {
     default: {
       post: vi.fn().mockResolvedValue({ data: { suggestions: ['Q1?', 'Q2?', 'Q3?'] } }),
     },
-    chat: vi.fn(),
+    streamChat: vi.fn(),
+    fetchSessions: vi.fn().mockResolvedValue([]),
+    deleteSessionRemote: vi.fn().mockResolvedValue({ deleted: true }),
+    clearSessionsRemote: vi.fn().mockResolvedValue({ deleted_count: 0 }),
+    submitFeedback: vi.fn().mockResolvedValue({ status: 'recorded' }),
   };
 });
 
-describe('useChat + useSessions (new chat first message)', () => {
+describe('useChat + useSessions (streaming & new chat)', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
+    client.fetchSessions.mockResolvedValue([]);
   });
 
-  it('persists the first message and assistant reply when starting a fresh chat', async () => {
-    client.chat.mockResolvedValueOnce({
-      reply: 'Hey! I am Gwen, Shivam’s digital twin.',
-      session_id: 'mock-session',
+  it('persists the first message and streamed assistant reply in a fresh chat', async () => {
+    client.streamChat.mockImplementationOnce(async (_payload, callbacks) => {
+      callbacks.onMeta?.({
+        session_id: 's1',
+        message_id: 'm1',
+        sources: [{ source: 'about.md', section: 'Identity', score: 0.9 }],
+      });
+      callbacks.onDelta?.('Hey! ');
+      callbacks.onDelta?.('I am Gwen.');
+      callbacks.onDone?.({ provider: 'gemini' });
     });
 
     const { result } = renderHook(() => {
@@ -48,7 +59,8 @@ describe('useChat + useSessions (new chat first message)', () => {
     expect(session.messages[0].role).toBe('user');
     expect(session.messages[0].content).toBe('Who is Shivam?');
     expect(session.messages[1].role).toBe('assistant');
-    expect(session.messages[1].content).toBe('Hey! I am Gwen, Shivam’s digital twin.');
+    expect(session.messages[1].content).toBe('Hey! I am Gwen.');
+    expect(session.messages[1].sources).toHaveLength(1);
     expect(session.title).toBe('Who is Shivam?');
   });
 });
