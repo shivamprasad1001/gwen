@@ -22,9 +22,16 @@ class ChatRequest(BaseModel):
         return stripped
 
 
+class SourceCitation(BaseModel):
+    source: str
+    section: str = ""
+    score: float = 0.0
+
+
 class ChatResponse(BaseModel):
     reply: str
     session_id: str
+    sources: List[SourceCitation] = Field(default_factory=list)
 
 
 class HealthResponse(BaseModel):

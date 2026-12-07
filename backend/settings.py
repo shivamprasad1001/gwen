@@ -31,11 +31,17 @@ class Settings(BaseSettings):
     EMBED_TIMEOUT_SECONDS: float = 15.0
     PINECONE_TIMEOUT_SECONDS: float = 10.0
 
-    # RAG Configuration (Pinecone)
+    # RAG Configuration (Pinecone & Hybrid Retrieval)
     PINECONE_API_KEY: str = ""
     PINECONE_INDEX_NAME: str = "personal-knowledge"
     PINECONE_NAMESPACE: str = "v1"
     TOP_K: int = 5
+    RETRIEVAL_CANDIDATES: int = 20
+    RETRIEVAL_MIN_SCORE: float = 0.35
+    BM25_MIN_SCORE: float = 2.5
+    RERANK_MODE: str = "heuristic"  # heuristic | llm
+    QUERY_REWRITE_ENABLED: bool = True
+    QUERY_REWRITE_TIMEOUT_SECONDS: float = 8.0
 
     # App & Security
     ADMIN_TOKEN: str = ""

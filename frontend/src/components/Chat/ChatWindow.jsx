@@ -25,6 +25,7 @@ const ChatWindow = ({ messages, isLoading, isWakingUp = false, onSendMessage }) 
                 key={idx} 
                 role={msg.role} 
                 content={msg.content} 
+                sources={msg.sources}
                 timestamp={msg.timestamp} 
               />
             ))}

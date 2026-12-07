@@ -95,7 +95,7 @@ def test_chat_endpoint_works_without_api_key_and_rejects_oversized_payload():
 
     with (
         patch("backend.routes.chat.generate_embedding", new=AsyncMock(return_value=[0.1] * 768)),
-        patch("backend.routes.chat.pinecone_search", new=AsyncMock(return_value=[])),
+        patch("backend.routes.chat.hybrid_search", new=AsyncMock(return_value=[])),
         patch("backend.routes.chat.ask_gemini", new=AsyncMock(return_value="Hi! I am Gwen.")),
         patch("backend.routes.chat.log_session", new=AsyncMock()),
     ):

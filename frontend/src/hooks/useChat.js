@@ -88,6 +88,7 @@ export const useChat = (
         const assistantMessage = {
           role: 'assistant',
           content: response.reply,
+          sources: response.sources || [],
           timestamp: new Date().toISOString(),
         };
 

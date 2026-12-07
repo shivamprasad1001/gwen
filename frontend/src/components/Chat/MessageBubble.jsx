@@ -3,7 +3,7 @@ import { twMerge } from 'tailwind-merge';
 import MarkdownRenderer from '../UI/MarkdownRenderer';
 import gwenAvatarStaticUrl from '../../assets/gwen-avatar-static.svg';
 
-const MessageBubble = ({ role, content, timestamp }) => {
+const MessageBubble = ({ role, content, sources = [], timestamp }) => {
   const isUser = role === 'user';
 
   return (
@@ -52,6 +52,28 @@ const MessageBubble = ({ role, content, timestamp }) => {
           )}
         </div>
       </div>
+
+      {/* Source Citations */}
+      {!isUser && Array.isArray(sources) && sources.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 ml-[38px] mt-1.5 max-w-[90%] md:max-w-[70%]">
+          {sources.map((src, i) => (
+            <span
+              key={`${src.source}-${src.section}-${i}`}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-pro-surface border border-pro-border text-pro-text-muted"
+              title={src.section ? `${src.source} — ${src.section}` : src.source}
+            >
+              <span className="font-medium text-pro-text-secondary">
+                {src.source.replace(/\.(md|json)$/i, '')}
+              </span>
+              {src.section && (
+                <span className="opacity-75 truncate max-w-[140px]">
+                  · {src.section}
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Timestamp */}
       {timestamp && (
