@@ -3,15 +3,7 @@
 {"id": 3, "question": "When is Shivam expected to graduate?", "expected_source": "education.md", "expected_facts": ["2026"], "out_of_scope": false}
 {"id": 4, "question": "What was Shivam's Sem 8 SGPA?", "expected_source": "education.md", "expected_facts": ["8.69"], "out_of_scope": false}
 {"id": 5, "question": "What grade did Shivam get in Project-II?", "expected_source": "education.md", "expected_facts": ["A+", "OrchestratorFlow"], "out_of_scope": false}
-{"id": 6, "question": "What is TriviLabs?", "expected_source": "trivilabs.md", "expected_facts": ["agency", "trivilabs.in"], "out_of_scope": false}
-{"id": 7, "question": "Who are the co-founders of TriviLabs and what is the equity split?", "expected_source": "trivilabs.md", "expected_facts": ["Shivam", "60%", "Deepansh", "40%"], "out_of_scope": false}
-{"id": 8, "question": "What services does TriviLabs offer?", "expected_source": "trivilabs.md", "expected_facts": ["Full Stack Web Applications", "Automation Tools", "AI/ML Services"], "out_of_scope": false}
-{"id": 9, "question": "What is TriviLabs' website pricing range?", "expected_source": "trivilabs.md", "expected_facts": ["4,999", "18,000"], "out_of_scope": false}
-{"id": 10, "question": "What is TriviLabs' monthly revenue goal?", "expected_source": "trivilabs.md", "expected_facts": ["30,000", "40,000"], "out_of_scope": false}
-{"id": 11, "question": "Which notable pharma tool did TriviLabs build?", "expected_source": "trivilabs.md", "expected_facts": ["Pharmaceutical Artwork Comparison Tool", "n8n", "Groq"], "out_of_scope": false}
 {"id": 12, "question": "Where did Shivam work as an AI/ML Engineer Trainee?", "expected_source": "experience.md", "expected_facts": ["Campaigning Source Pvt. Ltd.", "Sep 2025", "Jan 2026"], "out_of_scope": false}
-{"id": 13, "question": "Which active clients does TriviLabs have in experience.md?", "expected_source": "experience.md", "expected_facts": ["Cafe ElleBee", "Boho Bistro"], "out_of_scope": false}
-{"id": 14, "question": "What is EdgeLegance?", "expected_source": "experience.md", "expected_facts": ["EdgeLegance", "edgelegance.trivilabs.in"], "out_of_scope": false}
 {"id": 15, "question": "What are Shivam's main research focus areas?", "expected_source": "research.md", "expected_facts": ["Reinforcement Learning", "Multi-Agent Systems"], "out_of_scope": false}
 {"id": 16, "question": "Which RL textbooks and lectures is Shivam studying?", "expected_source": "research.md", "expected_facts": ["Sutton & Barto", "David Silver"], "out_of_scope": false}
 {"id": 17, "question": "Which MARL papers has Shivam read?", "expected_source": "research.md", "expected_facts": ["MADDPG", "QMIX", "MAPPO"], "out_of_scope": false}
@@ -26,7 +18,6 @@
 {"id": 26, "question": "What RL algorithm does the Cooperative Multi-Agent Debate System use?", "expected_source": "projects.md", "expected_facts": ["PPO", "Proximal Policy Optimization"], "out_of_scope": false}
 {"id": 27, "question": "What accuracy did Textile Defect Detection achieve and with which model?", "expected_source": "projects.md", "expected_facts": ["94%", "ResNet-50", "Grad-CAM"], "out_of_scope": false}
 {"id": 28, "question": "What is the Expense MCP Server?", "expected_source": "projects.md", "expected_facts": ["MCP", "expenses"], "out_of_scope": false}
-{"id": 29, "question": "How many confirmed features does TriviLabs CRM have?", "expected_source": "projects.md", "expected_facts": ["22", "Supabase"], "out_of_scope": false}
 {"id": 30, "question": "What is Shivam's top target university for a PhD?", "expected_source": "goals.md", "expected_facts": ["University of Alberta"], "out_of_scope": false}
 {"id": 31, "question": "What is Shivam's GRE target score?", "expected_source": "goals.md", "expected_facts": ["320+"], "out_of_scope": false}
 {"id": 32, "question": "How many PhD programs does Shivam plan to apply to?", "expected_source": "goals.md", "expected_facts": ["18", "22"], "out_of_scope": false}

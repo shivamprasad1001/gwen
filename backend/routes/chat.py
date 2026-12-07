@@ -24,7 +24,10 @@ from backend.services.live_sources import fetch_github_repos
 from backend.services.llm import generate_reply, stream_reply
 from backend.services.memory import prepare_history
 from backend.services.query_rewriter import rewrite_query
-from backend.services.retriever import hybrid_search, hybrid_search_with_metrics
+from backend.services.retriever import (
+    hybrid_search,  # noqa: F401 (patched in tests)
+    hybrid_search_with_metrics,
+)
 from backend.settings import settings
 
 router = APIRouter()

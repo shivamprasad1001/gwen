@@ -4,12 +4,12 @@ from backend.settings import knowledge_base
 
 async def seed():
     print("Starting MongoDB Seeding...")
-    
+
     # Check current docs
     cursor = knowledge_base.find({})
     docs = await cursor.to_list(length=100)
     print(f"Current document count in knowledge_base: {len(docs)}")
-    
+
     # Sample document to insert (Identity basics)
     sample_doc = {
         "key": "identity",
@@ -17,7 +17,7 @@ async def seed():
         "source": "mongodb",
         "updated_at": datetime.utcnow()
     }
-    
+
     # Insert if not exists
     existing = await knowledge_base.find_one({"key": "identity"})
     if not existing:
