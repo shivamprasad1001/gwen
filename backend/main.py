@@ -1,4 +1,5 @@
 import logging
+import uuid
 from contextlib import asynccontextmanager
 
 import httpx
@@ -9,6 +10,7 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
+from backend.logging_utils import request_id_var
 from backend.rate_limit import limiter
 from backend.routes import admin, chat, feedback, health, sessions, suggestions
 from backend.services.knowledge_loader import build_knowledge_context
@@ -78,29 +80,36 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
-# Request size limit middleware
+# Request ID & size limit middleware
 @app.middleware("http")
-async def limit_request_size(request: Request, call_next):
-    content_length = request.headers.get("content-length")
-    if content_length:
-        try:
-            if int(content_length) > settings.MAX_REQUEST_BYTES:
+async def request_context_and_size_limit(request: Request, call_next):
+    req_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+    token = request_id_var.set(req_id)
+    try:
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                if int(content_length) > settings.MAX_REQUEST_BYTES:
+                    return JSONResponse(
+                        status_code=413,
+                        content={"detail": "Request payload too large."},
+                    )
+            except ValueError:
                 return JSONResponse(
-                    status_code=413,
-                    content={"detail": "Request payload too large."},
+                    status_code=400,
+                    content={"detail": "Invalid Content-Length header."},
                 )
-        except ValueError:
+        body = await request.body()
+        if len(body) > settings.MAX_REQUEST_BYTES:
             return JSONResponse(
-                status_code=400,
-                content={"detail": "Invalid Content-Length header."},
+                status_code=413,
+                content={"detail": "Request payload too large."},
             )
-    body = await request.body()
-    if len(body) > settings.MAX_REQUEST_BYTES:
-        return JSONResponse(
-            status_code=413,
-            content={"detail": "Request payload too large."},
-        )
-    return await call_next(request)
+        response = await call_next(request)
+        response.headers["X-Request-Id"] = req_id
+        return response
+    finally:
+        request_id_var.reset(token)
 
 
 # CORS Configuration (explicit allowlist only)

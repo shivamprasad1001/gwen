@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -8,6 +9,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from backend.logging_utils import log_chat_metrics
 from backend.models import ChatRequest, ChatResponse, SourceCitation
 from backend.rate_limit import limiter
 from backend.services.clients import get_chat_sessions_collection
@@ -21,7 +23,7 @@ from backend.services.knowledge_loader import get_core_profile
 from backend.services.llm import generate_reply, stream_reply
 from backend.services.memory import prepare_history
 from backend.services.query_rewriter import rewrite_query
-from backend.services.retriever import hybrid_search
+from backend.services.retriever import hybrid_search, hybrid_search_with_metrics
 from backend.settings import settings
 
 router = APIRouter()
@@ -178,7 +180,10 @@ async def log_session(
 async def _prepare_chat_context(body: ChatRequest):
     history_dicts = [turn.model_dump() for turn in body.history]
     memory_summary, recent_history = await prepare_history(history_dicts)
+
+    t_rewrite = time.perf_counter()
     standalone_query = await rewrite_query(body.message, recent_history)
+    rewrite_ms = (time.perf_counter() - t_rewrite) * 1000.0
 
     query_embedding = None
     try:
@@ -186,7 +191,7 @@ async def _prepare_chat_context(body: ChatRequest):
     except Exception as e:
         logger.warning(f"Embedding failed; falling back to BM25-only retrieval: {e}")
 
-    chunks = await hybrid_search(
+    chunks, ret_metrics = await hybrid_search_with_metrics(
         query_text=standalone_query,
         query_embedding=query_embedding,
         top_k=settings.TOP_K,
@@ -194,7 +199,12 @@ async def _prepare_chat_context(body: ChatRequest):
     rag_context = format_rag_context(chunks)
     citations = extract_citations(chunks)
     system_prompt = get_system_prompt(rag_context, body.app_id or "default", memory_summary)
-    return system_prompt, recent_history, chunks, citations
+    timings = {
+        "rewrite_ms": rewrite_ms,
+        "retrieve_ms": ret_metrics.get("retrieve_ms", 0.0),
+        "rerank_ms": ret_metrics.get("rerank_ms", 0.0),
+    }
+    return system_prompt, recent_history, chunks, citations, timings
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -223,13 +233,31 @@ async def chat_endpoint(
                 sources=[],
             )
 
-        system_prompt, recent_history, _, citations = await _prepare_chat_context(body)
+        t_total = time.perf_counter()
+        system_prompt, recent_history, chunks, citations, timings = await _prepare_chat_context(body)
 
+        t_gen = time.perf_counter()
         try:
             result = await generate_reply(system_prompt, recent_history, body.message, use_tools=True)
         except Exception as e:
             logger.error(f"All LLM providers failed: {e}")
             raise HTTPException(status_code=503, detail="AI services currently unavailable.")
+        generate_ms = (time.perf_counter() - t_gen) * 1000.0
+        total_ms = (time.perf_counter() - t_total) * 1000.0
+
+        log_chat_metrics(
+            endpoint="/api/chat",
+            session_id=session_id,
+            provider=result.provider,
+            rewrite_ms=timings["rewrite_ms"],
+            retrieve_ms=timings["retrieve_ms"],
+            rerank_ms=timings["rerank_ms"],
+            generate_ms=generate_ms,
+            total_ms=total_ms,
+            input_tokens=result.input_tokens,
+            output_tokens=result.output_tokens,
+            chunks_count=len(chunks),
+        )
 
         reply = redact_secrets(result.text)
         citations_dicts = [c.model_dump() for c in citations]
@@ -293,7 +321,8 @@ async def chat_stream_endpoint(
             )
             return
 
-        system_prompt, recent_history, chunks, citations = await _prepare_chat_context(body)
+        t_total = time.perf_counter()
+        system_prompt, recent_history, chunks, citations, timings = await _prepare_chat_context(body)
         citations_dicts = [c.model_dump() for c in citations]
 
         yield _sse("meta", {
@@ -308,6 +337,9 @@ async def chat_stream_endpoint(
 
         full_text_parts: List[str] = []
         provider_used = ""
+        in_tok = 0
+        out_tok = 0
+        t_gen = time.perf_counter()
         try:
             async for event in stream_reply(system_prompt, recent_history, body.message, use_tools=True):
                 if await request.is_disconnected():
@@ -319,11 +351,29 @@ async def chat_stream_endpoint(
                     yield _sse("delta", {"text": safe_delta})
                 elif event["type"] == "meta":
                     provider_used = event.get("provider", "")
+                    in_tok = int(event.get("input_tokens", 0) or 0)
+                    out_tok = int(event.get("output_tokens", 0) or 0)
                     yield _sse("done", {
                         "provider": provider_used,
                         "model": event.get("model", ""),
                         "tool_steps": event.get("tool_steps", []),
                     })
+
+            generate_ms = (time.perf_counter() - t_gen) * 1000.0
+            total_ms = (time.perf_counter() - t_total) * 1000.0
+            log_chat_metrics(
+                endpoint="/api/chat/stream",
+                session_id=session_id,
+                provider=provider_used,
+                rewrite_ms=timings["rewrite_ms"],
+                retrieve_ms=timings["retrieve_ms"],
+                rerank_ms=timings["rerank_ms"],
+                generate_ms=generate_ms,
+                total_ms=total_ms,
+                input_tokens=in_tok,
+                output_tokens=out_tok,
+                chunks_count=len(chunks),
+            )
 
             full_reply = "".join(full_text_parts)
             if full_reply:

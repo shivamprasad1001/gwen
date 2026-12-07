@@ -1,7 +1,8 @@
 import asyncio
 import hashlib
 import logging
-from typing import Any, Dict, List, Optional
+import time
+from typing import Any, Dict, List, Optional, Tuple
 
 from backend.services.bm25 import get_bm25_index, tokenize
 from backend.services.clients import get_pinecone_index
@@ -132,22 +133,22 @@ def rerank_candidates(
     return reranked[:top_k]
 
 
-async def hybrid_search(
+async def hybrid_search_with_metrics(
     query_text: str,
     query_embedding: Optional[List[float]] = None,
     top_k: int = 5,
-) -> List[Dict[str, Any]]:
+) -> Tuple[List[Dict[str, Any]], Dict[str, float]]:
     """
-    Hybrid retrieval: Dense (Pinecone top-20) + Keyword (BM25 top-20)
-    -> Threshold check -> RRF -> Rerank top-20 down to top_k.
-    Returns [] if no results pass the relevance threshold.
+    Hybrid retrieval returning (chunks, {"retrieve_ms": ..., "rerank_ms": ...}).
     """
     candidates_k = settings.RETRIEVAL_CANDIDATES
 
+    t_ret = time.perf_counter()
     dense_task = pinecone_search(query_embedding, top_k=candidates_k)
     bm25_task = asyncio.to_thread(get_bm25_index().search, query_text, candidates_k)
 
     dense_results, bm25_results = await asyncio.gather(dense_task, bm25_task)
+    retrieve_ms = (time.perf_counter() - t_ret) * 1000.0
 
     max_dense = max((r.get("dense_score", 0.0) for r in dense_results), default=0.0)
     max_bm25 = max((r.get("bm25_score", 0.0) for r in bm25_results), default=0.0)
@@ -160,7 +161,7 @@ async def hybrid_search(
             f"Retrieval below threshold (dense={max_dense:.3f}, bm25={max_bm25:.3f}); "
             "returning empty context."
         )
-        return []
+        return [], {"retrieve_ms": retrieve_ms, "rerank_ms": 0.0}
 
     filtered_dense = (
         [r for r in dense_results if r.get("dense_score", 0.0) >= settings.RETRIEVAL_MIN_SCORE * 0.75]
@@ -169,9 +170,30 @@ async def hybrid_search(
     )
     filtered_bm25 = bm25_results if bm25_ok else []
 
+    t_rerank = time.perf_counter()
     merged = reciprocal_rank_fusion(
         filtered_dense,
         filtered_bm25,
         max_candidates=candidates_k,
     )
-    return rerank_candidates(query_text, merged, top_k=top_k)
+    reranked = rerank_candidates(query_text, merged, top_k=top_k)
+    rerank_ms = (time.perf_counter() - t_rerank) * 1000.0
+    return reranked, {"retrieve_ms": retrieve_ms, "rerank_ms": rerank_ms}
+
+
+async def hybrid_search(
+    query_text: str,
+    query_embedding: Optional[List[float]] = None,
+    top_k: int = 5,
+) -> List[Dict[str, Any]]:
+    """
+    Hybrid retrieval: Dense (Pinecone top-20) + Keyword (BM25 top-20)
+    -> Threshold check -> RRF -> Rerank top-20 down to top_k.
+    Returns [] if no results pass the relevance threshold.
+    """
+    chunks, _ = await hybrid_search_with_metrics(
+        query_text=query_text,
+        query_embedding=query_embedding,
+        top_k=top_k,
+    )
+    return chunks

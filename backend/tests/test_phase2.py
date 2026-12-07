@@ -105,7 +105,7 @@ def test_chat_returns_citations():
     with (
         patch("backend.routes.chat.rewrite_query", new=AsyncMock(return_value="OrchestratorFlow")),
         patch("backend.routes.chat.generate_embedding", new=AsyncMock(return_value=[0.1] * 768)),
-        patch("backend.routes.chat.hybrid_search", new=AsyncMock(return_value=mock_chunks)),
+        patch("backend.routes.chat.hybrid_search_with_metrics", new=AsyncMock(return_value=(mock_chunks, {"retrieve_ms": 1.0, "rerank_ms": 0.2}))),
         patch("backend.routes.chat.generate_reply", new=AsyncMock(return_value=LLMResult(text="OrchestratorFlow achieved 88%.", provider="gemini", model="gemini-2.5-flash"))),
         patch("backend.routes.chat.log_session", new=AsyncMock()),
     ):

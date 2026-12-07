@@ -5,7 +5,7 @@
   
   **Shivam's Personal AI — A digital twin that knows his story.**
 
-  [![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
+  [![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
   [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react)](https://react.dev)
   [![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-4285F4?style=flat&logo=google)](https://ai.google.dev)
   [![Pinecone](https://img.shields.io/badge/Pinecone-Vector_DB-000000?style=flat)](https://pinecone.io)
@@ -16,25 +16,21 @@
 
 ## What is Gwen?
 
-Gwen is Shivam Prasad's personal AI assistant — a RAG-powered chatbot
-that knows everything about him. Ask about his research in Reinforcement
-Learning, his agency TriviLabs, his published papers, his PhD roadmap,
-or his tech stack. Gwen answers from a curated personal knowledge base.
+Gwen is Shivam Prasad's personal AI assistant — a streaming, hybrid-RAG assistant grounded strictly in his curated personal knowledge base. Ask about his research in Reinforcement Learning, his agency TriviLabs, his projects, his PhD roadmap, or his tech stack.
 
-Built with FastAPI + React, powered by Gemini (Groq fallback),
-backed by Pinecone vector search.
+Built with FastAPI + React/Vite, powered by Gemini (`GEMINI_MODEL`) with Groq (`GROQ_MODEL`) and optional Ollama fallback, backed by Pinecone + BM25 hybrid search and MongoDB.
 
 ---
 
 ## Features
 
-- **RAG-powered** — answers from personal knowledge base (MD, JSON, MongoDB)
-- **Gemini + Groq fallback** — never goes offline
-- **Smart follow-up suggestions** — context-aware chips after each reply
-- **Markdown responses** — structured, readable, beautifully formatted
-- **Session history** — all conversations saved in sidebar
-- **Warm minimal UI** — Lora + DM Sans, terracotta palette, fully responsive
-- **Animated avatar** — custom SVG logo with orbital animations
+- **Streaming SSE Responses** — real-time token streaming via `POST /api/chat/stream` with Stop (`AbortController`)
+- **Hybrid RAG + Reranking** — query rewriting, Pinecone dense + BM25 keyword search, Reciprocal Rank Fusion (RRF), heuristic reranking, and relevance threshold gating
+- **Grounded & Honest** — short core profile in prompt, strict no-hallucination rules, source citation chips, and prompt-injection / secret-redaction guardrails
+- **Native Tool Use** — bounded (max 3 calls) function calling for `search_knowledge`, `get_project`, `get_resume_link`, and `schedule_contact`
+- **Provider Abstraction & Circuit Breaker** — Gemini primary -> Groq fallback -> optional Ollama, with per-provider circuit breaker
+- **Server-Side Memory & Feedback** — MongoDB session persistence keyed by anonymous client ID, automatic turn summarization for long chats, and thumbs up/down feedback logging
+- **Production Controls** — per-IP rate limiting (`slowapi`), 64 KB request size limits, explicit CORS allowlist, structured JSON metrics with `X-Request-Id`
 
 ---
 
@@ -43,106 +39,80 @@ backed by Pinecone vector search.
 | Layer | Technology |
 |---|---|
 | Frontend | React 18, Vite, Tailwind CSS |
-| Backend | FastAPI, Python 3.11 |
+| Backend | FastAPI, Python 3.12+, Pydantic Settings |
 | Primary LLM | Google Gemini (`GEMINI_MODEL`, default `gemini-2.5-flash`) |
 | Fallback LLM | Groq (`GROQ_MODEL`, default `llama-3.3-70b-versatile`) |
-| Embeddings | Google Gemini (`EMBED_MODEL`, default `gemini-embedding-001`) |
-| Vector DB | Pinecone |
-| Database | MongoDB Atlas |
+| Self-Hosted LLM | Optional Ollama (`OLLAMA_ENABLED=true`) |
+| Embeddings | Google Gemini (`EMBED_MODEL`, default `gemini-embedding-001`, 768d) |
+| Retrieval | Pinecone Vector DB + local BM25 + RRF + Reranker |
+| Database | MongoDB (sessions, knowledge base, feedback) |
 | Fonts | Lora, DM Sans, JetBrains Mono |
 
+---
+
+## Architecture
+
+```mermaid
+graph TD
+    User([User]) -->|Message| UI[React + Vite Frontend]
+    UI -->|POST /api/chat/stream SSE| API[FastAPI Backend]
+
+    subgraph "RAG & Agent Pipeline"
+        API -->|1. Guardrail & Memory| MEM[Guardrails + Turn Summary]
+        MEM -->|2. Query Rewrite| QR[Standalone Query]
+        QR -->|3a. Dense Top-20| PC[(Pinecone)]
+        QR -->|3b. Keyword Top-20| BM[BM25 Index]
+        PC --> RRF[RRF + Threshold + Rerank Top-5]
+        BM --> RRF
+        RRF -->|4. Grounded Prompt + Tools| LLM{LLM + Circuit Breaker}
+        LLM -->|Primary| GEM[Gemini 2.5 Flash]
+        LLM -.->|Fallback| GRQ[Groq Llama 3.3 70B]
+        LLM -.->|Optional| OLL[Ollama]
+    end
+
+    LLM -->|5. SSE Tokens + Citations| UI
+    API -->|Async Persist| MDB[(MongoDB)]
+```
+
+---
 
 ## Quick Start
 
-### 1. Clone
-
-```bash
-git clone https://github.com/shivamprasad1001/gwen-ai.git
-cd gwen-ai
-```
-
-### 2. Backend setup
+### 1. Backend Setup
 
 ```bash
 cd backend
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
+# Fill in GEMINI_API_KEY, GROQ_API_KEY, PINECONE_API_KEY, MONGODB_URI, ADMIN_TOKEN
 ```
 
-Create `.env`:
-```env
-MONGODB_URI=mongodb+srv://...
-DB_NAME=personal_ai_db
-GEMINI_API_KEY=your_key_here
-GROQ_API_KEY=your_key_here
-PINECONE_API_KEY=your_key_here
-PINECONE_INDEX_NAME=personal-ai
-ADMIN_TOKEN=your_secret_token
+Seed Pinecone with heading/sentence-aware, deduplicated chunks:
+```bash
+PYTHONPATH=.. python ingest_pinecone.py
 ```
 
-### 3. Seed knowledge base
+Run backend:
+```bash
+cd ..
+uvicorn backend.main:app --reload --port 8000
+```
+
+### 2. Frontend Setup
 
 ```bash
-python ingest_pinecone.py
-```
-
-This reads all files in `data/`, chunks them, embeds with Gemini, and upserts to Pinecone. Run once. Re-run when you update your data.
-
-### 4. Start backend
-
-```bash
-uvicorn main:app --reload
-# running at http://localhost:8000
-```
-
-### 5. Frontend setup
-
-```bash
-cd ../frontend
+cd frontend
 npm install
 npm run dev
-# running at http://localhost:5173
+# http://localhost:5173
 ```
 
----
-
-## MongoDB Atlas Setup
-
-1.  Create free M0 cluster at [cloud.mongodb.com](https://cloud.mongodb.com)
-2.  Get connection string → paste into `MONGODB_URI` in `.env`
-3.  Whitelist your IP in Network Access
-4.  Collections are auto-created on first run:
-    - `chat_sessions` — conversation history
-    - `knowledge_base` — optional manual entries
-
----
-
-## Pinecone Setup
-
-1.  Sign up at [pinecone.io](https://pinecone.io)
-2.  Create index:
-    - Name: `personal-ai`
-    - Dimensions: `768`
-    - Metric: `cosine`
-    - Cloud: `AWS`, Region: `us-east-1`
-3.  Copy API key → paste into `PINECONE_API_KEY` in `.env`
-4.  Run `python ingest_pinecone.py`
-
----
-
-## Updating Knowledge Base
-
-Edit any file in `backend/data/` then re-run:
+### 3. Docker Compose (Backend + Local MongoDB)
 
 ```bash
-python ingest_pinecone.py
-```
-
-Or hot-reload without restart:
-```bash
-curl -X POST http://localhost:8000/api/admin/reload-knowledge \
-  -H "x-admin-token: your_secret_token"
+docker compose up --build
 ```
 
 ---
@@ -151,97 +121,45 @@ curl -X POST http://localhost:8000/api/admin/reload-knowledge \
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| POST | `/api/chat` | Send message, get reply |
-| POST | `/api/suggestions` | Get follow-up suggestions |
-| POST | `/api/admin/reload-knowledge` | Hot-reload knowledge (protected) |
-| GET | `/api/health` | Health check |
+| `POST` | `/api/chat` | Non-streaming grounded chat with citations |
+| `POST` | `/api/chat/stream` | SSE streaming chat (`meta`, `delta`, `done`, `error`) |
+| `GET` | `/api/sessions` | List persisted sessions for `X-Client-Id` |
+| `DELETE` | `/api/sessions/{id}` | Delete a session |
+| `POST` | `/api/feedback` | Store thumbs up/down + retrieved chunks in MongoDB |
+| `POST` | `/api/suggestions` | Generate 3 follow-up question chips |
+| `POST` | `/api/admin/reload-knowledge` | Hot-reload BM25/profile (`X-Admin-Token`) |
+| `GET` | `/api/health` | Health status + active model names |
 
 ---
 
-## Environment Variables
+## Evaluation & Testing
 
-| Variable | Description |
-| :--- | :--- |
-| `MONGODB_URI` | MongoDB Atlas connection string |
-| `DB_NAME` | Database name (default: personal_ai_db) |
-| `GEMINI_API_KEY` | Google AI Studio API key |
-| `GROQ_API_KEY` | Groq Cloud API key |
-| `PINECONE_API_KEY` | Pinecone API key |
-| `PINECONE_INDEX_NAME` | Pinecone index name |
-| `ADMIN_TOKEN` | Secret token for admin endpoints |
-
----
-
-## System Architecture: Pinecone RAG Workflow
-
-This diagram illustrates the end-to-end flow of a user message through the Gwen AI system.
-
-```mermaid
-graph TD
-    %% User & Frontend
-    User([User]) -->|Sends Message| UI[React Frontend]
-    UI -->|POST /api/chat| API[FastAPI Backend]
-
-    %% Backend Initial State
-    Startup[Startup Event] -.->|Loads| BK[Base Knowledge Context]
-    BK -.->|From| MD[(Markdown Files)]
-    BK -.->|From| MDB[(MongoDB)]
-    BK -.->|From| JSN[(JSON Skills)]
-
-    subgraph "RAG Pipeline"
-        API -->|1. Generate Embedding| EMB[Embedding Service]
-        EMB -->|gemini-embedding-001| VEC(Message Vector)
-        VEC -->|2. Search Chunks| PC[(Pinecone DB)]
-        PC -->|Matches| RC[Dynamic RAG Context]
-    end
-
-    subgraph "Generation Phase"
-        API -->|3. Combine| PB[Prompt Builder]
-        BK --> PB
-        RC --> PB
-        PB -->|System Prompt| LLM{LLM Service}
-        LLM -->|Primary| GEM[Gemini 2.5 Flash]
-        LLM -.->|Fallback| GRQ[Groq/Llama 3.3]
-    end
-
-    %% Recovery & Storage
-    LLM -->|4. Reply| API
-    API -->|Async Log| LOG[(Chat Sessions MongoDB)]
-    API -->|5. Formatted JSON| UI
-    UI -->|Render Markdown| User
-
-    %% Styling
-    style User fill:#61dafb,stroke:#282c34,color:#000
-    style UI fill:#1f2833,stroke:#45a29e,color:#fff
-    style API fill:#0b0c10,stroke:#66fcf1,color:#fff
-    style PC fill:#2a2a2a,stroke:#c5c6c7,color:#fff
-    style BK fill:#1f2833,stroke:#66fcf1,stroke-dasharray: 5 5,color:#fff
-    style GEM fill:#4285f4,stroke:#fff,color:#fff
-    style GRQ fill:#f55036,stroke:#fff,color:#fff
+Run the 40-question RAG evaluation (`eval/golden_questions.jsonl`):
+```bash
+backend/.venv/bin/python eval/run_eval.py
 ```
 
-### Flow Breakdown:
+Latest offline retrieval eval results (40 questions, including 3 out-of-scope checks):
+- **Retrieval Hit Rate:** `39/40 (97.5%)`
+- **Groundedness:** `40/40 (100.0%)`
+- **Avg / P95 Retrieval Latency:** `3.1 ms` / `9.7 ms`
 
-1.  **Initialize**: At server startup, the bot loads "Base Knowledge" (bio, projects, skills) from local files and MongoDB.
-2.  **Embed**: Your question is turned into a numeric vector using Google Gemini embeddings.
-3.  **Retrieve**: The system searches **Pinecone** for the technical chunks (resume, deep project history) that most closely match your question.
-4.  **Synthesize**: It builds a comprehensive prompt combining who you are (Base Knowledge) and the specific facts it just found (RAG Context).
-5.  **Generate**: The LLM reads this "Cheat Sheet" and answers in your voice, perfectly informed.
-6.  **Log**: The conversation is stored in MongoDB for session memory.
+Run unit & integration tests:
+```bash
+backend/.venv/bin/pytest -v
+cd frontend && npm test && npm run build
+```
+
+---
+
+## Known Limitations
+
+- **Free-tier reranking:** Uses a fast deterministic heuristic reranker rather than a local cross-encoder model (`sentence-transformers`) so the backend stays within Render's 512 MB free-tier memory limit.
+- **Playwright E2E:** `frontend/e2e/smoke.spec.js` requires Playwright browsers (`npx playwright install chromium`) to run in a browser environment.
+- **Pinecone free tier:** Dense search requires `PINECONE_API_KEY` and `GEMINI_API_KEY`; when unavailable, retrieval gracefully degrades to the local BM25 index.
 
 ---
 
 ## License
 
-MIT — feel free to fork and build your own personal AI.
-
----
-
-<div align="center">
-  <p>Built by <a href="https://shivamprasad1001.in">Shivam Prasad</a></p>
-  <p>
-    <a href="https://trivilabs.in">TriviLabs</a> ·
-    <a href="https://shivamprasad1001.in">Portfolio</a>
-  </p>
-  <sub>Powered by Gemini · Groq · Pinecone · FastAPI · React</sub>
-</div>
+MIT

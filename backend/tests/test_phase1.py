@@ -113,10 +113,11 @@ def test_chat_endpoint_works_without_api_key_and_rejects_oversized_payload():
 
 
 def test_health_endpoint():
-    client = TestClient(app)
-    resp = client.get("/api/health")
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["status"] == "ok"
-    assert "mongodb" in data
-    assert "pinecone" in data
+    with TestClient(app) as client:
+        resp = client.get("/api/health")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status"] == "ok"
+        assert data["knowledge_loaded"] is True
+        assert "mongodb" in data
+        assert "pinecone" in data

@@ -38,9 +38,22 @@ async def health_check():
 
     import backend.main as main_module
 
+    knowledge_loaded = len(main_module.knowledge_context) > 0
+    overall = (
+        "ok"
+        if (mongodb_status == "healthy" or pinecone_status == "healthy" or knowledge_loaded)
+        else "degraded"
+    )
+
     return {
-        "status": "ok",
+        "status": overall,
         "mongodb": mongodb_status,
         "pinecone": pinecone_status,
-        "knowledge_loaded": len(main_module.knowledge_context) > 0,
+        "knowledge_loaded": knowledge_loaded,
+        "active_models": {
+            "gemini": settings.GEMINI_MODEL if settings.GEMINI_API_KEY else None,
+            "groq": settings.GROQ_MODEL if settings.GROQ_API_KEY else None,
+            "ollama": settings.OLLAMA_MODEL if settings.OLLAMA_ENABLED else None,
+            "embed": settings.EMBED_MODEL,
+        },
     }
