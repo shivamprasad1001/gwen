@@ -3,7 +3,7 @@ import MessageBubble from './MessageBubble';
 import WelcomeScreen from './WelcomeScreen';
 import TypingIndicator from './TypingIndicator';
 
-const ChatWindow = ({ messages, isLoading, onSendMessage }) => {
+const ChatWindow = ({ messages, isLoading, isWakingUp = false, onSendMessage }) => {
   const scrollRef = useRef(null);
 
   // Auto-scroll to bottom
@@ -29,7 +29,7 @@ const ChatWindow = ({ messages, isLoading, onSendMessage }) => {
               />
             ))}
             
-            {isLoading && <TypingIndicator/>}
+            {isLoading && <TypingIndicator isWakingUp={isWakingUp} />}
             
             {/* Scroll Anchor */}
             <div ref={scrollRef} className="h-4 w-full flex-shrink-0" />

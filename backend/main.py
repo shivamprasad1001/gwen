@@ -1,12 +1,18 @@
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from backend.settings import settings
-from backend.routes import chat, admin, health, suggestions
-from backend.services.knowledge_loader import build_knowledge_context
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
-import httpx
 import logging
+from contextlib import asynccontextmanager
+
+import httpx
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+
+from backend.rate_limit import limiter
+from backend.routes import admin, chat, health, suggestions
+from backend.services.knowledge_loader import build_knowledge_context
+from backend.settings import settings, validate_settings
 
 # Configure logging
 logging.basicConfig(
@@ -19,58 +25,92 @@ logger = logging.getLogger(__name__)
 knowledge_context = ""
 scheduler = AsyncIOScheduler()
 
-SELF_URL = settings.SELF_URL  # update this with your backend url(render/railway). In my case render.
 
 async def self_ping():
+    if not settings.SELF_URL:
+        return
     try:
-        async with httpx.AsyncClient() as client:
-            response = await client.get(SELF_URL)
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(settings.SELF_URL)
             logger.info(f"Self ping - Status: {response.status_code}")
     except Exception as e:
         logger.error(f"Self ping failed: {e}")
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global knowledge_context
+    validate_settings(settings)
     logger.info("Starting up PersonalAI: Initializing Knowledge Base...")
     try:
         knowledge_context = await build_knowledge_context()
         logger.info(f"Knowledge loaded: {len(knowledge_context)} characters.")
     except Exception as e:
-        logger.error(f"Knowledge load failure: {str(e)}")
+        logger.error(f"Knowledge load failure: {e}")
 
-    # Start self-ping scheduler
-    scheduler.add_job(self_ping, "interval", minutes=10)
-    scheduler.start()
-    logger.info("Self-ping scheduler started.")
+    if settings.SELF_PING_ENABLED and settings.SELF_URL:
+        scheduler.add_job(
+            self_ping,
+            "interval",
+            minutes=settings.SELF_PING_INTERVAL_MINUTES,
+        )
+        scheduler.start()
+        logger.info(
+            f"Self-ping scheduler started (every {settings.SELF_PING_INTERVAL_MINUTES}m)."
+        )
 
     yield
 
-    scheduler.shutdown()
+    if scheduler.running:
+        scheduler.shutdown()
     logger.info("Shutting down PersonalAI...")
+
 
 app = FastAPI(
     title="PersonalAI Public Identity Bot",
     description="RAG-powered personal agent representing Shivam Prasad (Gwen).",
     version="2.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
-# CORS Configuration
-if settings.ALLOWED_ORIGINS == "*" or not settings.ALLOWED_ORIGINS:
-    allow_origins = []
-    allow_origin_regex = "https?://.*"
-else:
-    allow_origins = [origin.strip() for origin in settings.ALLOWED_ORIGINS.split(",") if origin.strip()]
-    allow_origin_regex = None
+# Rate limiting
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+
+# Request size limit middleware
+@app.middleware("http")
+async def limit_request_size(request: Request, call_next):
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > settings.MAX_REQUEST_BYTES:
+                return JSONResponse(
+                    status_code=413,
+                    content={"detail": "Request payload too large."},
+                )
+        except ValueError:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "Invalid Content-Length header."},
+            )
+    body = await request.body()
+    if len(body) > settings.MAX_REQUEST_BYTES:
+        return JSONResponse(
+            status_code=413,
+            content={"detail": "Request payload too large."},
+        )
+    return await call_next(request)
+
+
+# CORS Configuration (explicit allowlist only)
+allow_origins = settings.get_allowed_origins()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_origins,
-    allow_origin_regex=allow_origin_regex,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Admin-Token"],
 )
 
 # Register Routers
@@ -81,4 +121,5 @@ app.include_router(suggestions.router, prefix="/api")
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)

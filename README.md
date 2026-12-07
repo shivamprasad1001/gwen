@@ -7,7 +7,7 @@
 
   [![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
   [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react)](https://react.dev)
-  [![Gemini](https://img.shields.io/badge/Gemini-1.5_Flash-4285F4?style=flat&logo=google)](https://ai.google.dev)
+  [![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-4285F4?style=flat&logo=google)](https://ai.google.dev)
   [![Pinecone](https://img.shields.io/badge/Pinecone-Vector_DB-000000?style=flat)](https://pinecone.io)
   [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat&logo=mongodb)](https://mongodb.com)
 
@@ -44,9 +44,9 @@ backed by Pinecone vector search.
 |---|---|
 | Frontend | React 18, Vite, Tailwind CSS |
 | Backend | FastAPI, Python 3.11 |
-| Primary LLM | Google Gemini 1.5 Flash |
-| Fallback LLM | Groq (LLaMA 3.3 70B) |
-| Embeddings | Google text-embedding-004 |
+| Primary LLM | Google Gemini (`GEMINI_MODEL`, default `gemini-2.5-flash`) |
+| Fallback LLM | Groq (`GROQ_MODEL`, default `llama-3.3-70b-versatile`) |
+| Embeddings | Google Gemini (`EMBED_MODEL`, default `gemini-embedding-001`) |
 | Vector DB | Pinecone |
 | Database | MongoDB Atlas |
 | Fonts | Lora, DM Sans, JetBrains Mono |
@@ -190,7 +190,7 @@ graph TD
 
     subgraph "RAG Pipeline"
         API -->|1. Generate Embedding| EMB[Embedding Service]
-        EMB -->|Google text-embedding-004| VEC(Message Vector)
+        EMB -->|gemini-embedding-001| VEC(Message Vector)
         VEC -->|2. Search Chunks| PC[(Pinecone DB)]
         PC -->|Matches| RC[Dynamic RAG Context]
     end
@@ -200,7 +200,7 @@ graph TD
         BK --> PB
         RC --> PB
         PB -->|System Prompt| LLM{LLM Service}
-        LLM -->|Primary| GEM[Gemini 1.5 Flash]
+        LLM -->|Primary| GEM[Gemini 2.5 Flash]
         LLM -.->|Fallback| GRQ[Groq/Llama 3.3]
     end
 

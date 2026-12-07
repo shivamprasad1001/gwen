@@ -1,75 +1,73 @@
+import asyncio
 import logging
 from typing import List
-from google import genai
-from groq import AsyncGroq
+
+from backend.services.clients import get_gemini_client, get_groq_client
 from backend.settings import settings
 
 logger = logging.getLogger(__name__)
 
-# Initialize the Google GenAI Client lazily
-client = None
-if settings.GEMINI_API_KEY:
-    try:
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-    except Exception as e:
-        logger.error(f"Failed to initialize Gemini client: {e}")
-else:
-    logger.warning("GEMINI_API_KEY not set. Gemini functionality will be unavailable.")
 
 async def ask_gemini(system_prompt: str, history: List[dict], message: str) -> str:
-    """Primary LLM handler: Google Gemini 1.5 Flash using new google-genai SDK."""
+    """Primary LLM handler using Google GenAI async client."""
+    client = get_gemini_client()
     if client is None:
-        logger.error("Gemini client is not initialized. Check GEMINI_API_KEY.")
-        raise Exception("Gemini client not initialized")
+        raise RuntimeError("Gemini client is not initialized; check GEMINI_API_KEY.")
+
     try:
-        # Format history for the new SDK
-        # The new SDK uses 'user' and 'model'
         contents = []
         for msg in history:
             role = "user" if msg["role"] == "user" else "model"
             contents.append({
                 "role": role,
-                "parts": [{"text": msg["content"]}]
+                "parts": [{"text": msg["content"]}],
             })
-        
-        # Add current message
+
         contents.append({
             "role": "user",
-            "parts": [{"text": message}]
+            "parts": [{"text": message}],
         })
-            
-        # Call generate_content with system_instruction in config
-        response = client.models.generate_content(
-            model="gemini-2.0-flash",
-            contents=contents,
-            config={
-                "system_instruction": system_prompt
-            }
+
+        response = await asyncio.wait_for(
+            client.aio.models.generate_content(
+                model=settings.GEMINI_MODEL,
+                contents=contents,
+                config={"system_instruction": system_prompt},
+            ),
+            timeout=settings.LLM_TIMEOUT_SECONDS,
         )
-        
-        return response.text
+        return response.text or ""
+    except asyncio.TimeoutError:
+        logger.warning(f"Gemini request timed out after {settings.LLM_TIMEOUT_SECONDS}s")
+        raise
     except Exception as e:
-        logger.warning(f"Gemini error with new SDK: {str(e)}")
-        raise e
+        logger.warning(f"Gemini error ({settings.GEMINI_MODEL}): {e}")
+        raise
+
 
 async def ask_groq(system_prompt: str, history: List[dict], message: str) -> str:
-    """Fallback LLM handler: Groq (Llama 3.3 70B)."""
+    """Fallback LLM handler using Groq async client."""
+    groq_client = get_groq_client()
+    if groq_client is None:
+        raise RuntimeError("Groq client is not initialized; check GROQ_API_KEY.")
+
     try:
-        groq_client = AsyncGroq(api_key=settings.GROQ_API_KEY)
-        
-        # Format messages for Groq
         messages = [{"role": "system", "content": system_prompt}]
         for msg in history:
             messages.append({"role": msg["role"], "content": msg["content"]})
-        
-        # Add current message
         messages.append({"role": "user", "content": message})
-            
-        response = await groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
-            messages=messages
+
+        response = await asyncio.wait_for(
+            groq_client.chat.completions.create(
+                model=settings.GROQ_MODEL,
+                messages=messages,
+            ),
+            timeout=settings.LLM_TIMEOUT_SECONDS,
         )
-        return response.choices[0].message.content
+        return response.choices[0].message.content or ""
+    except asyncio.TimeoutError:
+        logger.error(f"Groq request timed out after {settings.LLM_TIMEOUT_SECONDS}s")
+        raise
     except Exception as e:
-        logger.error(f"Groq error: {str(e)}")
-        raise e
+        logger.error(f"Groq error ({settings.GROQ_MODEL}): {e}")
+        raise

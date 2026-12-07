@@ -4,13 +4,12 @@ import Header from './components/Header/Header';
 import ChatWindow from './components/Chat/ChatWindow';
 import InputBar from './components/Input/InputBar';
 import SidebarToggle from './components/UI/SidebarToggle';
-import LandingPage from './components/Landing/LandingPage';
+import PortfolioSite from './components/Portfolio/PortfolioSite';
 import { useSessions } from './hooks/useSessions';
 import { useChat } from './hooks/useChat';
 import DocPage from './components/DocPage';
 
 function App() {
-  const [hasEntered, setHasEntered] = useState(false);
   // Session State
   const { 
     sessions, 
@@ -25,7 +24,7 @@ function App() {
   } = useSessions();
 
   // Chat State
-  const { sendMessage, isLoading, error, suggestions, suggestionsVisible, setSuggestionsVisible } = useChat(
+  const { sendMessage, isLoading, isWakingUp, error, suggestions, suggestionsVisible, setSuggestionsVisible } = useChat(
     currentSessionId, 
     currentSession?.messages, 
     updateSessionMessages
@@ -89,8 +88,21 @@ function App() {
     return <DocPage onBack={() => navigateTo('/')} />;
   }
 
-  if (!hasEntered) {
-    return <LandingPage onEnter={() => setHasEntered(true)} />;
+  if (currentPath === '/' || currentPath === '') {
+    return (
+      <PortfolioSite 
+        messages={currentSession?.messages || []} 
+        isLoading={isLoading} 
+        onSend={handleSend} 
+        suggestions={suggestions}
+        suggestionsVisible={suggestionsVisible}
+        setSuggestionsVisible={setSuggestionsVisible}
+        onNewChat={handleNewChat}
+        error={error}
+        onDocsClick={() => navigateTo('/doc')}
+        onChatClick={() => navigateTo('/chat')}
+      />
+    );
   }
 
   return (
@@ -131,6 +143,7 @@ function App() {
         <ChatWindow 
           messages={currentSession?.messages || []} 
           isLoading={isLoading} 
+          isWakingUp={isWakingUp}
           onSendMessage={handleSend}
         />
 
