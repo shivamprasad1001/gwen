@@ -140,7 +140,7 @@ export default function KnowledgeBasePage({
         actionButton={syncButton}
       />
 
-      <main className="flex-1 min-h-0 overflow-hidden max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-gutter-md">
+      <main className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col gap-gutter-md">
         {/* Page Title & Summary Metrics */}
         <section className="shrink-0 flex flex-col gap-gutter-md">
           <div className="flex flex-wrap items-end justify-between gap-gutter-md">
@@ -157,53 +157,53 @@ export default function KnowledgeBasePage({
             </span>
           </div>
 
-          {/* 3-Column Metrics Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
-            <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface-variant">
-                Live sources loaded
+          {/* 3-Column Metrics Row (compact on mobile) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-gutter-md items-stretch">
+            <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 sm:p-4 flex flex-col gap-0.5 sm:gap-gutter-xs">
+              <span className="font-label text-label-sm sm:text-label-md text-light-on-surface-variant">
+                Live sources
               </span>
-              <span className="font-headline text-headline-md text-light-on-surface tabular-nums">
+              <span className="font-headline text-title-lg sm:text-headline-md text-light-on-surface tabular-nums">
                 {sources.length} sources
               </span>
-              <span className="font-body text-body-sm text-light-on-surface-variant">
+              <span className="font-body text-[11px] sm:text-body-sm text-light-on-surface-variant">
                 {ghCount} GitHub · {projectCount} Featured · 1 Profile
               </span>
             </div>
-            <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface-variant">
-                Active generator
+            <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 sm:p-4 flex flex-col gap-0.5 sm:gap-gutter-xs">
+              <span className="font-label text-label-sm sm:text-label-md text-light-on-surface-variant">
+                Public stars
               </span>
-              <span className="font-headline text-headline-md text-light-on-surface truncate">
-                {liveProfile?.active_models?.primary || '—'}
-              </span>
-              <span className="font-body text-body-sm text-light-on-surface-variant">
-                Fallback: {liveProfile?.active_models?.fallback || '—'}
-              </span>
-            </div>
-            <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface-variant">
-                Public GitHub stars
-              </span>
-              <span className="font-headline text-headline-md text-light-on-surface tabular-nums">
+              <span className="font-headline text-title-lg sm:text-headline-md text-light-on-surface tabular-nums">
                 {totalStars} stars
               </span>
-              <span className="font-body text-body-sm text-light-on-surface-variant">
+              <span className="font-body text-[11px] sm:text-body-sm text-light-on-surface-variant">
                 {liveProfile?.github?.live ? 'Live GitHub REST API' : 'Awaiting GitHub sync'}
+              </span>
+            </div>
+            <div className="col-span-2 sm:col-span-1 h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 sm:p-4 flex flex-col gap-0.5 sm:gap-gutter-xs">
+              <span className="font-label text-label-sm sm:text-label-md text-light-on-surface-variant">
+                Active generator
+              </span>
+              <span className="font-headline text-title-md sm:text-headline-md text-light-on-surface truncate">
+                {liveProfile?.active_models?.primary || '—'}
+              </span>
+              <span className="font-body text-[11px] sm:text-body-sm text-light-on-surface-variant truncate">
+                Fallback: {liveProfile?.active_models?.fallback || '—'}
               </span>
             </div>
           </div>
         </section>
 
         {/* Filter & Search Controls */}
-        <section className="shrink-0 flex flex-wrap items-center justify-between gap-gutter-md pt-1">
+        <section className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-gutter-md pt-1">
           <div
-            className="flex flex-wrap items-center gap-gutter-xs"
+            className="flex flex-nowrap overflow-x-auto scrollbar-none sm:flex-wrap items-center gap-2 sm:gap-gutter-xs pb-0.5 sm:pb-0"
             role="group"
             aria-label="Filter knowledge sources"
           >
             {[
-              { id: 'all', label: `All sources (${sources.length})` },
+              { id: 'all', label: `All (${sources.length})` },
               { id: 'github', label: 'GitHub Repos' },
               { id: 'research', label: 'Research & Projects' },
               { id: 'personal', label: 'Personal KB' },
@@ -217,11 +217,11 @@ export default function KnowledgeBasePage({
                   onClick={() => setCategory(tab.id)}
                   className={
                     active
-                      ? 'inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant hover:bg-light-surface-container-high transition-colors duration-state-change ease-state-change'
-                      : 'inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change'
+                      ? 'shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant hover:bg-light-surface-container-high transition-colors duration-state-change ease-state-change'
+                      : 'shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change'
                   }
                 >
-                  <span className="font-label text-label-md">{tab.label}</span>
+                  <span className="font-label text-label-sm sm:text-label-md">{tab.label}</span>
                 </button>
               );
             })}
@@ -268,11 +268,11 @@ export default function KnowledgeBasePage({
             </button>
           </div>
         ) : (
-          <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <div className="lg:flex-1 lg:min-h-0 lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-lg items-stretch pb-4 lg:pb-0">
             {/* Left (8 cols): Source Catalog Grid */}
             <section
               aria-label="Knowledge source catalog"
-              className="lg:col-span-8 h-full min-h-0 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 gap-gutter-md auto-rows-max"
+              className="lg:col-span-8 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1 grid grid-cols-1 md:grid-cols-2 gap-gutter-md auto-rows-max"
             >
               {filteredSources.map((src) => {
                 const isSelected = selectedSource?.id === src.id;
@@ -332,7 +332,7 @@ export default function KnowledgeBasePage({
             {/* Right (4 cols): Selected Source Chunk Previewer */}
             <aside
               aria-label="Selected source chunk preview"
-              className="lg:col-span-4 h-full min-h-0 overflow-y-auto rounded-md bg-light-surface-container-low border border-light-outline-variant p-5 flex flex-col gap-gutter-md"
+              className="lg:col-span-4 lg:h-full lg:min-h-0 lg:overflow-y-auto rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 sm:p-5 flex flex-col gap-gutter-md"
             >
               {selectedSource ? (
                 <>

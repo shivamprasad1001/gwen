@@ -114,7 +114,7 @@ export default function RagInspectorPage({
         actionButton={toggleJsonButton}
       />
 
-      <main className="flex-1 min-h-0 overflow-hidden max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-gutter-md">
+      <main className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col gap-gutter-md">
         {/* Header + Trace Selector */}
         <section className="shrink-0 flex flex-col gap-gutter-md">
           <div className="flex flex-wrap items-end justify-between gap-gutter-md">
@@ -130,7 +130,7 @@ export default function RagInspectorPage({
 
             {traces.length > 0 && (
               <div
-                className="flex flex-wrap items-center gap-gutter-xs"
+                className="flex flex-nowrap overflow-x-auto scrollbar-none sm:flex-wrap items-center gap-2 sm:gap-gutter-xs pb-1 sm:pb-0"
                 role="group"
                 aria-label="Select retrieval trace"
               >
@@ -144,11 +144,11 @@ export default function RagInspectorPage({
                       onClick={() => setSelectedTurnIdx(idx)}
                       className={
                         active
-                          ? 'inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant transition-colors duration-state-change ease-state-change'
-                          : 'inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change'
+                          ? 'shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant transition-colors duration-state-change ease-state-change'
+                          : 'shrink-0 whitespace-nowrap inline-flex items-center gap-gutter-xs px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change'
                       }
                     >
-                      <span className="font-label text-label-md">{tr.label}</span>
+                      <span className="font-label text-label-sm sm:text-label-md">{tr.label}</span>
                     </button>
                   );
                 })}
@@ -180,59 +180,59 @@ export default function RagInspectorPage({
         ) : (
           <>
             {/* Pipeline Telemetry Bar */}
-            <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
-              <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-md text-light-on-surface-variant">
+            <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-gutter-md items-stretch">
+              <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 sm:p-4 flex flex-col gap-0.5 sm:gap-gutter-xs">
+                <span className="font-label text-label-sm sm:text-label-md text-light-on-surface-variant">
                   Retrieval mode
                 </span>
-                <span className="font-title text-title-md text-light-on-surface">
+                <span className="font-title text-title-sm sm:text-title-md text-light-on-surface">
                   Hybrid BM25 + Dense
                 </span>
-                <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                <span className="font-mono text-[10px] sm:text-mono-sm text-light-on-surface-variant truncate">
                   {liveProfile?.active_models?.embed || 'Server configured'}
                 </span>
               </div>
-              <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-md text-light-on-surface-variant">
+              <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 sm:p-4 flex flex-col gap-0.5 sm:gap-gutter-xs">
+                <span className="font-label text-label-sm sm:text-label-md text-light-on-surface-variant">
                   Retrieval latency
                 </span>
-                <span className="font-title text-title-md text-light-on-surface tabular-nums">
+                <span className="font-title text-title-sm sm:text-title-md text-light-on-surface tabular-nums">
                   {activeData.latency}
                 </span>
-                <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                  Rewrite + Retrieve + Rerank
+                <span className="font-mono text-[10px] sm:text-mono-sm text-light-on-surface-variant">
+                  Rewrite + Retrieve
                 </span>
               </div>
-              <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-md text-light-on-surface-variant">
+              <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 sm:p-4 flex flex-col gap-0.5 sm:gap-gutter-xs">
+                <span className="font-label text-label-sm sm:text-label-md text-light-on-surface-variant">
                   Retrieved chunks
                 </span>
-                <span className="font-title text-title-md text-light-on-surface tabular-nums">
+                <span className="font-title text-title-sm sm:text-title-md text-light-on-surface tabular-nums">
                   {activeData.candidates.length}
                 </span>
-                <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                <span className="font-mono text-[10px] sm:text-mono-sm text-light-on-surface-variant">
                   Returned in SSE meta
                 </span>
               </div>
-              <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-md text-light-on-surface-variant">
+              <div className="h-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 sm:p-4 flex flex-col gap-0.5 sm:gap-gutter-xs">
+                <span className="font-label text-label-sm sm:text-label-md text-light-on-surface-variant">
                   Verdict
                 </span>
-                <span className={`font-title text-title-md ${activeData.verdictClass}`}>
+                <span className={`font-title text-title-sm sm:text-title-md ${activeData.verdictClass}`}>
                   {activeData.verdict}
                 </span>
-                <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span className="font-mono text-[10px] sm:text-mono-sm text-light-on-surface-variant tabular-nums">
                   {activeData.score}
                 </span>
               </div>
             </div>
 
-            {/* 7/5 Split: Candidate Scoring vs Grounding Audit */}
-            <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            {/* 7/5 Split: Candidate Scoring vs Grounding Audit (stacks naturally on mobile, independent scroll on desktop) */}
+            <div className="lg:flex-1 lg:min-h-0 lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-lg items-stretch pb-4 lg:pb-0">
               {/* Left (7 cols): Candidate Chunks & Score Breakdown */}
               <section
                 aria-label="Candidate chunk scoring"
-                className="lg:col-span-7 h-full min-h-0 overflow-y-auto pr-1 flex flex-col gap-gutter-md"
+                className="lg:col-span-7 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1 flex flex-col gap-gutter-md"
               >
                 <div className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-gutter-md">
                   <div className="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-3">
@@ -282,7 +282,7 @@ export default function RagInspectorPage({
               {/* Right (5 cols): Grounding Audit & Raw Trace */}
               <aside
                 aria-label="Grounding audit and trace"
-                className="lg:col-span-5 h-full min-h-0 overflow-y-auto pr-1 flex flex-col gap-gutter-md"
+                className="lg:col-span-5 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1 flex flex-col gap-gutter-md"
               >
                 <div className="rounded-md bg-light-surface-container-low border border-light-outline-variant p-5 flex flex-col gap-gutter-md">
                   <h2 className="font-headline text-headline-md text-light-on-surface">
